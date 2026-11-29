@@ -1,19 +1,20 @@
 package com.quadrilateral.kudi9ja.domain.loan;
 
 import com.quadrilateral.kudi9ja.common.util.Dates;
+import com.quadrilateral.kudi9ja.common.util.Money;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 /**
- * The late charge: a share of the original amount borrowed (0.18% by default,
- * set in Controls), added every day from the day after the loan's final due
- * date until it is repaid in full.
+ * The late charge, per instalment: a share of each missed instalment (0.18% by
+ * default, set in Controls), added every day from the day after that
+ * instalment was due until it is paid in full.
  *
- * <p>Always on the original principal, never on the balance. Rounded up to the
- * whole naira, like every other amount on a loan (₦100,000 at 0.18% → ₦180 a day).
+ * <p>A missed ₦100,000 instalment adds ₦180 a day; two missed add ₦360 a day.
+ * Always on the instalment's full amount, never on what is left of it, and
+ * rounded up to the whole naira like every other amount on a loan.
  */
 public final class LateCharges {
 
@@ -23,10 +24,10 @@ public final class LateCharges {
     private LateCharges() {
     }
 
-    /** What one overdue day adds at {@code rate}. */
-    public static BigDecimal daily(BigDecimal principal, BigDecimal rate) {
+    /** What one overdue day of {@code amount} adds at {@code rate}. */
+    public static BigDecimal daily(BigDecimal amount, BigDecimal rate) {
         BigDecimal r = rate == null ? DEFAULT_RATE : rate;
-        return principal.multiply(r).setScale(0, RoundingMode.CEILING).setScale(2);
+        return amount.multiply(r).setScale(0, RoundingMode.CEILING).setScale(2);
     }
 
     /** The rate as a percentage: "0.18%". */
@@ -36,21 +37,41 @@ public final class LateCharges {
     }
 
     /**
-     * The first day not yet charged. The day after the due day, but never
-     * before late charges went live and never a day already charged.
+     * What {@code day} adds: the daily charge on every instalment that is not
+     * paid in full and was due before that day (Lagos time).
      */
-    public static LocalDate firstUnchargedDay(Instant dueDate, LocalDate chargedThrough, LocalDate startsOn) {
-        LocalDate dayAfterDue = dueDate.atZone(Dates.LAGOS).toLocalDate().plusDays(1);
-        LocalDate from = chargedThrough == null ? startsOn : chargedThrough.plusDays(1);
-        return dayAfterDue.isAfter(from) ? dayAfterDue : from;
+    public static BigDecimal dailyOn(List<Installment> schedule, LocalDate day, BigDecimal rate) {
+        BigDecimal total = Money.zero();
+        for (Installment i : schedule) {
+            if (i.status() == InstallmentStatus.PAID || !Money.isPositive(i.outstanding())) {
+                continue;
+            }
+            LocalDate dueDay = i.dueDate().atZone(Dates.LAGOS).toLocalDate();
+            if (day.isAfter(dueDay)) {
+                total = Money.add(total, daily(i.amount(), rate));
+            }
+        }
+        return total;
     }
 
-    /** How many days, up to and including {@code today}, are still to be charged. */
-    public static long daysToCharge(Instant dueDate, LocalDate chargedThrough, LocalDate startsOn, LocalDate today) {
-        if (dueDate == null || startsOn == null) {
-            return 0;
+    /**
+     * Everything still to be charged, from the first day not yet charged up to
+     * and including {@code today}. Never a day before late charges went live
+     * ({@code startsOn}) and never a day already charged.
+     */
+    public static BigDecimal toCharge(
+            List<Installment> schedule, LocalDate chargedThrough, LocalDate startsOn, LocalDate today, BigDecimal rate) {
+        if (startsOn == null) {
+            return Money.zero();
         }
-        LocalDate from = firstUnchargedDay(dueDate, chargedThrough, startsOn);
-        return today.isBefore(from) ? 0 : ChronoUnit.DAYS.between(from, today) + 1;
+        LocalDate day = chargedThrough == null ? startsOn : chargedThrough.plusDays(1);
+        if (day.isBefore(startsOn)) {
+            day = startsOn;
+        }
+        BigDecimal total = Money.zero();
+        for (; !day.isAfter(today); day = day.plusDays(1)) {
+            total = Money.add(total, dailyOn(schedule, day, rate));
+        }
+        return total;
     }
 }

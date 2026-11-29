@@ -28,9 +28,9 @@ import lombok.Setter;
  * loan will ever be charged at. A change to the platform rate card cannot reach
  * a running loan because a running loan never reads the rate card again.
  *
- * <p><b>Late charges.</b> From the day after the final due date, a share of the
- * original principal (0.18% by default, set in Controls) is added to {@link #lateCharges} every day until the loan
- * is repaid (see {@link LateCharges}). {@link #totalRepayable()} stays the
+ * <p><b>Late charges.</b> From the day after an instalment is due, a share of
+ * that instalment (0.18% by default, set in Controls) is added to {@link #lateCharges} every day until it
+ * is paid (see {@link LateCharges}). {@link #totalRepayable()} stays the
  * agreed price; {@link #totalOwed()} is that plus the late charges.
  */
 @Entity
@@ -120,7 +120,7 @@ public class Loan {
     @Column(name = "rebate_granted", nullable = false, precision = 19, scale = 2)
     private BigDecimal rebateGranted = Money.zero();
 
-    /** Late charges added so far: 0.18% of the principal for each day past the final due date. */
+    /** Late charges added so far: 0.18% of each missed instalment for each day it is overdue. */
     @Column(name = "late_charges", nullable = false, precision = 19, scale = 2)
     private BigDecimal lateCharges = Money.zero();
 
@@ -186,9 +186,8 @@ public class Loan {
         return Money.add(totalRepayable(), lateCharges());
     }
 
-    /** Adds {@code days} days of late charges at {@code rate}, charged up to and including {@code through}. */
-    public BigDecimal addLateCharges(long days, LocalDate through, BigDecimal rate) {
-        BigDecimal added = Money.multiply(LateCharges.daily(principal, rate), BigDecimal.valueOf(days));
+    /** Adds {@code added} in late charges, charged up to and including {@code through}. */
+    public BigDecimal addLateCharges(BigDecimal added, LocalDate through) {
         this.lateCharges = Money.add(lateCharges(), added);
         this.lateChargedThrough = through;
         return added;

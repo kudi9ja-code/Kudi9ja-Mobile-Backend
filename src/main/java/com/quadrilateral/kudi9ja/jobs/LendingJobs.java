@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 /**
  * The lending sweeps.
  *
- * <p>The late-charge job adds 0.18% of the principal for each day a loan is
- * past its final due date. It runs hourly and on startup, so the charges begin
+ * <p>The late-charge job adds 0.18% of each missed instalment for each day it
+ * is overdue. It runs hourly and on startup, so the charges begin
  * the day this is deployed; each loan records the last day charged, so no day
  * is ever charged twice.
  */
@@ -69,8 +69,8 @@ public class LendingJobs {
                 audit.recordSystem(
                         AuditCategory.LOAN,
                         "Late charges",
-                        "A late charge of 0.18% a day of the amount borrowed was added to "
-                                + charged + (charged == 1 ? " loan" : " loans") + " past the final due date.");
+                        "A late charge of 0.18% a day of each missed repayment was added to "
+                                + charged + (charged == 1 ? " loan" : " loans") + ".");
             }
         } catch (RuntimeException e) {
             log.error("Late charges failed", e);

@@ -158,10 +158,12 @@ public class LoanService {
                 withinLimits
                         ? "Only the management fee comes out of what we send you. Each repayment carries a transaction fee of "
                                 + ratePct(feeRate) + " of the instalment, already included in every amount here. "
-                                + "If the loan is not repaid by the final due date, a late charge of "
-                                + LateCharges.label(t.lateChargeDailyRate()) + " of the amount borrowed ("
-                                + Money.naira(LateCharges.daily(principal, t.lateChargeDailyRate()))
-                                + ") is added every day until it is repaid in full."
+                                + "If a repayment is missed, a late charge of "
+                                + LateCharges.label(t.lateChargeDailyRate()) + " of that repayment"
+                                + (schedule.isEmpty() ? "" : " ("
+                                        + Money.naira(LateCharges.daily(schedule.get(0).amount(), t.lateChargeDailyRate()))
+                                        + " on one of " + Money.naira(schedule.get(0).amount()) + ")")
+                                + " is added every day from the day after it was due until it is paid."
                         : "We lend from " + Money.naira(t.minAmount())
                                 + " to " + Money.naira(t.maxAmount()) + ".");
     }
@@ -538,7 +540,7 @@ public class LoanService {
      * Marks loans that have passed their due date with a balance outstanding.
      *
      * <p>The late charge itself is added by {@link LateChargeService}: 0.18%
-     * of the principal for every day after the final due date.
+     * of each missed instalment for every day after it was due.
      */
     @Transactional
     public int sweepOverdue(Instant now) {
@@ -554,10 +556,9 @@ public class LoanService {
                     NotifyKind.REPAYMENT_DUE,
                     "Your loan is past its due date",
                     Money.naira(loan.outstanding()) + " is still outstanding. "
-                            + "From the day after the due date, a late charge of " + LateCharges.label(lateRate)
-                            + " of the amount you borrowed ("
-                            + Money.naira(LateCharges.daily(loan.getPrincipal(), lateRate))
-                            + ") is added every day until the loan is repaid in full. "
+                            + "A late charge of " + LateCharges.label(lateRate)
+                            + " of each missed repayment is added every day from the day after it was due"
+                            + " until it is paid. "
                             + "Repay from your wallet as soon as you can, or talk to us.",
                     loan.outstanding());
         }

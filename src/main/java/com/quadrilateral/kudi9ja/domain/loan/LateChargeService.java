@@ -8,16 +8,17 @@ import com.quadrilateral.kudi9ja.domain.settings.SettingsService;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Adds the daily late charge to every loan past its final due date.
+ * Adds the daily late charge for every missed instalment.
  *
- * <p>The Controls rate (0.18% by default) of the original principal per day, from the day after the due date
- * until the loan is repaid in full, with no cap. Days before late charges went
+ * <p>The Controls rate (0.18% by default) of each missed instalment per day, from the day after it was due
+ * until it is paid in full, with no cap. Days before late charges went
  * live are never charged. Each loan remembers the last day charged, so running
  * this more than once a day, or after a missed run, charges each day exactly once.
  */
@@ -76,16 +77,17 @@ public class LateChargeService {
             if (!Money.isPositive(loan.outstanding())) {
                 continue;
             }
-            long days = LateCharges.daysToCharge(loan.getDueDate(), loan.getLateChargedThrough(), startsOn, today);
-            if (days <= 0) {
+            if (loan.getLateChargedThrough() != null && !loan.getLateChargedThrough().isBefore(today)) {
                 continue;
             }
+            List<Installment> schedule = loan.schedule(now);
+            BigDecimal added = LateCharges.toCharge(schedule, loan.getLateChargedThrough(), startsOn, today, rate);
             boolean first = !Money.isPositive(loan.lateCharges());
-            BigDecimal added = loan.addLateCharges(days, today, rate);
-            if (loan.getStatus() == LoanStatus.ACTIVE) {
-                loan.setStatus(LoanStatus.OVERDUE);
-            }
+            loan.addLateCharges(added, today);
             loans.save(loan);
+            if (!Money.isPositive(added)) {
+                continue;
+            }
             charged++;
 
             if (first) {
@@ -93,10 +95,10 @@ public class LateChargeService {
                         loan.getUserId(),
                         NotifyKind.REPAYMENT_DUE,
                         "A late charge has been added to your loan",
-                        "Your " + loan.getPurpose() + " loan is past its final due date. A late charge of "
-                                + LateCharges.label(rate) + " of the amount you borrowed ("
-                                + Money.naira(LateCharges.daily(loan.getPrincipal(), rate))
-                                + ") is added every day until it is repaid in full. You now owe "
+                        "A repayment on your " + loan.getPurpose() + " loan is past its due date. A late charge of "
+                                + LateCharges.label(rate) + " of each missed repayment ("
+                                + Money.naira(LateCharges.dailyOn(schedule, today, rate))
+                                + " a day for now) is added every day until it is paid. You now owe "
                                 + Money.naira(loan.outstanding()) + ".",
                         added);
             }
@@ -106,13 +108,15 @@ public class LateChargeService {
             if (row.getDisbursedAt() == null || !Money.isPositive(row.outstanding())) {
                 continue;
             }
-            long days = LateCharges.daysToCharge(row.dueDate(), row.getLateChargedThrough(), startsOn, today);
-            if (days <= 0) {
+            if (row.getLateChargedThrough() != null && !row.getLateChargedThrough().isBefore(today)) {
                 continue;
             }
-            row.addLateCharges(days, today, rate);
+            BigDecimal added = LateCharges.toCharge(row.schedule(now), row.getLateChargedThrough(), startsOn, today, rate);
+            row.addLateCharges(added, today);
             imports.save(row);
-            charged++;
+            if (Money.isPositive(added)) {
+                charged++;
+            }
         }
 
         if (charged > 0) {

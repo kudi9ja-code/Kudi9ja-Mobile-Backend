@@ -226,9 +226,8 @@ public class ImportedLoan {
         return lateCharges == null ? Money.zero() : Money.of(lateCharges);
     }
 
-    /** Adds {@code days} days of late charges at {@code rate}, charged up to and including {@code through}. */
-    public BigDecimal addLateCharges(long days, LocalDate through, BigDecimal rate) {
-        BigDecimal added = Money.multiply(LateCharges.daily(principal, rate), BigDecimal.valueOf(days));
+    /** Adds {@code added} in late charges, charged up to and including {@code through}. */
+    public BigDecimal addLateCharges(BigDecimal added, LocalDate through) {
         this.lateCharges = Money.add(lateCharges(), added);
         this.lateChargedThrough = through;
         return added;
