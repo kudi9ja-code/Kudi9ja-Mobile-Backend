@@ -45,7 +45,7 @@ class SignatureTest {
     private static final String PNG =
             "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
-    private static final Map<String, String> VERSIONS = Map.of("TERMS", "1.4", "PRIVACY", "1.4", "LENDING", "1.3");
+    private static final Map<String, String> VERSIONS = Map.of("TERMS", "1.4", "PRIVACY", "1.4", "LENDING", "1.4");
 
     @Autowired
     private MockMvc mvc;
@@ -80,7 +80,7 @@ class SignatureTest {
         JsonNode mine = getJson("/api/v1/me/legal/signatures", customer);
         assertThat(mine).hasSize(1);
         assertThat(mine.get(0).get("typedName").asText()).isEqualTo("chioma grace ADEYEMI");
-        assertThat(mine.get(0).get("documents").asText()).isEqualTo("terms 1.4, privacy 1.4, lending 1.3");
+        assertThat(mine.get(0).get("documents").asText()).isEqualTo("terms 1.4, privacy 1.4, lending 1.4");
         assertThat(mine.get(0).get("image").asText()).isEqualTo(PNG);
         assertThat(mine.get(0).get("device").asText()).isEqualTo("Integration test");
 
