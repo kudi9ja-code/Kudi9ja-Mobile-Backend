@@ -15,10 +15,10 @@ import org.springframework.stereotype.Component;
 /**
  * The lending sweeps.
  *
- * <p>The late-charge job adds 0.18% of each missed instalment for each day it
- * is overdue. It runs hourly and on startup, so the charges begin
- * the day this is deployed; each loan records the last day charged, so no day
- * is ever charged twice.
+ * <p>The late-charge job adds 0.18% of each missed instalment 48 hours after
+ * it was due, then every 24 hours. It runs every five minutes and on startup;
+ * each loan records the moment it was last charged through, so no charge is
+ * ever added twice.
  */
 @Component
 @ConditionalOnProperty(prefix = "kudi9ja.jobs", name = "enabled", havingValue = "true", matchIfMissing = true)
@@ -57,11 +57,11 @@ public class LendingJobs {
     }
 
     /**
-     * Adds the daily late charge to loans past their final due date. Hourly,
-     * and once as soon as the server is up, so a deploy starts it at once.
+     * Adds late charges on missed repayments. Every five minutes, so each
+     * lands within minutes of its time, and once as soon as the server is up.
      */
     @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
-    @Scheduled(cron = "0 35 * * * *", zone = "Africa/Lagos")
+    @Scheduled(cron = "0 */5 * * * *", zone = "Africa/Lagos")
     public void addLateCharges() {
         try {
             int charged = lateCharges.accrue(Instant.now());
@@ -69,7 +69,7 @@ public class LendingJobs {
                 audit.recordSystem(
                         AuditCategory.LOAN,
                         "Late charges",
-                        "A late charge of 0.18% a day of each missed repayment was added to "
+                        "A late charge of 0.18% of each missed repayment was added to "
                                 + charged + (charged == 1 ? " loan" : " loans") + ".");
             }
         } catch (RuntimeException e) {

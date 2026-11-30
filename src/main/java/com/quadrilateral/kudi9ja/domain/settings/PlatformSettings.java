@@ -170,8 +170,8 @@ public class PlatformSettings {
     private BigDecimal loanRepaymentFeeRate;
 
     /**
-     * The late charge added every day after a loan's final due date, as a
-     * fraction of the amount borrowed: 0.0018 for 0.18%. One rate for every
+     * The late charge added 48 hours after a repayment was due, then every
+     * 24 hours, as a fraction of that repayment: 0.0018 for 0.18%. One rate for every
      * loan, standard and group; the daily job always uses the current value.
      */
     @Column(name = "late_charge_daily_rate", nullable = false, precision = 12, scale = 6)

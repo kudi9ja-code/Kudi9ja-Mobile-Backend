@@ -45,7 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
  *       endpoint that could — a reminder goes to the borrower's own
  *       notification feed and nowhere else.
  *   <li><b>Nothing here adds to a balance.</b> The only thing that does is
- *       the daily late charge after the final due date, in
+ *       the late charge on missed repayments, in
  *       {@code LateChargeService}.
  * </ul>
  */

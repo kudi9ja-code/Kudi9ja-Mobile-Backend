@@ -208,7 +208,7 @@ public final class LoanDtos {
                     loan.getDecisionReasons(),
                     loan.lateCharges(),
                     loan.isOpen()
-                            ? LateCharges.dailyOn(loan.schedule(now), now.atZone(com.quadrilateral.kudi9ja.common.util.Dates.LAGOS).toLocalDate(), lateChargeRate)
+                            ? LateCharges.dailyAt(loan.schedule(now), now, lateChargeRate)
                             : java.math.BigDecimal.ZERO.setScale(2),
                     loan.totalOwed());
         }

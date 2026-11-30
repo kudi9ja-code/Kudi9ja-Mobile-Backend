@@ -13,8 +13,8 @@ public enum LoanStatus {
     REPAID("Fully repaid"),
 
     /**
-     * Past its due date with a balance outstanding. After the final due date a
-     * late charge of 0.18% of the principal is added every day until it is repaid.
+     * Past its due date with a balance outstanding. 48 hours after a missed
+     * repayment was due, 0.18% of it is added, then every 24 hours until it is paid.
      */
     OVERDUE("Overdue"),
 

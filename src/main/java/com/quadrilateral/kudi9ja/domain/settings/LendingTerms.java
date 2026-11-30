@@ -19,8 +19,8 @@ import java.util.TreeMap;
  *                               fraction of the whole loan
  * @param repaymentFeeRate       the transaction fee on each repayment, as a
  *                               fraction of the instalment
- * @param lateChargeDailyRate    added every day after the final due date, as a
- *                               fraction of the amount borrowed (same for both sets)
+ * @param lateChargeDailyRate    added 48 hours after a repayment was due, then
+ *                               every 24 hours, as a fraction of that repayment (same for both sets)
  */
 public record LendingTerms(
         boolean group,

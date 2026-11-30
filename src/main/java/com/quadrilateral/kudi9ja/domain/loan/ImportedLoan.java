@@ -116,7 +116,7 @@ public class ImportedLoan {
     private BigDecimal lateCharges = Money.zero();
 
     @Column(name = "late_charged_through")
-    private LocalDate lateChargedThrough;
+    private Instant lateChargedThrough;
 
     // The borrower's file -------------------------------------------------------
     //
@@ -227,7 +227,7 @@ public class ImportedLoan {
     }
 
     /** Adds {@code added} in late charges, charged up to and including {@code through}. */
-    public BigDecimal addLateCharges(BigDecimal added, LocalDate through) {
+    public BigDecimal addLateCharges(BigDecimal added, Instant through) {
         this.lateCharges = Money.add(lateCharges(), added);
         this.lateChargedThrough = through;
         return added;

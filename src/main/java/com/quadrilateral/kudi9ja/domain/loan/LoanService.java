@@ -39,8 +39,8 @@ import org.springframework.transaction.annotation.Transactional;
  * ledger shows what was lent and what was charged rather than one blended
  * figure.
  *
- * <p>After the final due date, a late charge of 0.18% of the principal is
- * added every day until the loan is repaid; {@link LateChargeService} does it.
+ * <p>48 hours after a repayment was due, a late charge of 0.18% of it is
+ * added, then again every 24 hours until it is paid; {@link LateChargeService} does it.
  */
 @Service
 public class LoanService {
@@ -163,7 +163,7 @@ public class LoanService {
                                 + (schedule.isEmpty() ? "" : " ("
                                         + Money.naira(LateCharges.daily(schedule.get(0).amount(), t.lateChargeDailyRate()))
                                         + " on one of " + Money.naira(schedule.get(0).amount()) + ")")
-                                + " is added every day from the day after it was due until it is paid."
+                                + " is added 48 hours after it was due, then every 24 hours until it is paid."
                         : "We lend from " + Money.naira(t.minAmount())
                                 + " to " + Money.naira(t.maxAmount()) + ".");
     }
@@ -540,7 +540,7 @@ public class LoanService {
      * Marks loans that have passed their due date with a balance outstanding.
      *
      * <p>The late charge itself is added by {@link LateChargeService}: 0.18%
-     * of each missed instalment for every day after it was due.
+     * of each missed instalment 48 hours after it was due, then every 24 hours.
      */
     @Transactional
     public int sweepOverdue(Instant now) {
@@ -557,7 +557,7 @@ public class LoanService {
                     "Your loan is past its due date",
                     Money.naira(loan.outstanding()) + " is still outstanding. "
                             + "A late charge of " + LateCharges.label(lateRate)
-                            + " of each missed repayment is added every day from the day after it was due"
+                            + " of each missed repayment is added 48 hours after it was due, then every 24 hours"
                             + " until it is paid. "
                             + "Repay from your wallet as soon as you can, or talk to us.",
                     loan.outstanding());

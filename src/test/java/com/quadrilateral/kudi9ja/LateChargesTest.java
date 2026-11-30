@@ -7,11 +7,10 @@ import com.quadrilateral.kudi9ja.domain.loan.InstallmentStatus;
 import com.quadrilateral.kudi9ja.domain.loan.LateCharges;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** 0.18% a day of each missed instalment, from the day after it was due until it is paid. */
+/** 0.18% of each missed instalment 48 hours after it was due, then every 24 hours until it is paid. */
 class LateChargesTest {
 
     private static final BigDecimal RATE = LateCharges.DEFAULT_RATE;
@@ -26,42 +25,68 @@ class LateChargesTest {
     private static final Installment NOV = due(2, "2026-11-10T11:00:00Z", InstallmentStatus.OVERDUE, "0");
     private static final Installment DEC = due(3, "2026-12-10T11:00:00Z", InstallmentStatus.UPCOMING, "0");
 
+    private static final Instant LONG_AGO = Instant.parse("2026-01-01T00:00:00Z");
+
     @Test
-    void chargesPointEighteenPercentOfTheInstalmentADay() {
+    void chargesPointEighteenPercentOfTheInstalment() {
         assertThat(LateCharges.daily(HUNDRED_K, RATE)).isEqualByComparingTo("180");
         // Rounded up to the naira.
         assertThat(LateCharges.daily(new BigDecimal("55556"), RATE)).isEqualByComparingTo("101");
     }
 
     @Test
-    void eachMissedInstalmentAddsItsOwnChargeFromTheDayAfterItWasDue() {
+    void firstChargeExactly48HoursAfterDueThenEvery24Hours() {
+        Instant due = NOV.dueDate();
+        assertThat(LateCharges.chargesBy(due, due.plusSeconds(24 * 3600))).isZero();
+        assertThat(LateCharges.chargesBy(due, due.plusSeconds(48 * 3600 - 1))).isZero();
+        assertThat(LateCharges.chargesBy(due, due.plusSeconds(48 * 3600))).isEqualTo(1);
+        assertThat(LateCharges.chargesBy(due, due.plusSeconds(72 * 3600 - 1))).isEqualTo(1);
+        assertThat(LateCharges.chargesBy(due, due.plusSeconds(72 * 3600))).isEqualTo(2);
+
+        List<Installment> novOnly = List.of(NOV);
+        assertThat(LateCharges.toCharge(novOnly, null, LONG_AGO, due.plusSeconds(48 * 3600 - 1), RATE)).isZero();
+        assertThat(LateCharges.toCharge(novOnly, null, LONG_AGO, due.plusSeconds(48 * 3600), RATE)).isEqualByComparingTo("180");
+        assertThat(LateCharges.toCharge(novOnly, null, LONG_AGO, due.plusSeconds(96 * 3600), RATE)).isEqualByComparingTo("540");
+    }
+
+    @Test
+    void paidWithin48HoursAddsNothing() {
+        Installment novPaid = due(2, "2026-11-10T11:00:00Z", InstallmentStatus.PAID, "100000");
+        Instant at = NOV.dueDate().plusSeconds(48 * 3600);
+        assertThat(LateCharges.toCharge(List.of(novPaid), null, LONG_AGO, at, RATE)).isZero();
+    }
+
+    @Test
+    void eachMissedInstalmentAddsItsOwnCharge() {
         List<Installment> schedule = List.of(OCT, NOV, DEC);
-        // On its due day, nothing yet for November.
-        assertThat(LateCharges.dailyOn(schedule, LocalDate.of(2026, 11, 10), RATE)).isEqualByComparingTo("180");
-        // From the next day, both missed instalments: ₦360 a day.
-        assertThat(LateCharges.dailyOn(schedule, LocalDate.of(2026, 11, 11), RATE)).isEqualByComparingTo("360");
+        // A day after November was due, only October is being charged.
+        assertThat(LateCharges.dailyAt(schedule, NOV.dueDate().plusSeconds(24 * 3600), RATE)).isEqualByComparingTo("180");
+        // From 48 hours, both: ₦360 each time.
+        assertThat(LateCharges.dailyAt(schedule, NOV.dueDate().plusSeconds(48 * 3600), RATE)).isEqualByComparingTo("360");
     }
 
     @Test
     void aPaidInstalmentStopsBeingCharged() {
+        Instant at = NOV.dueDate().plusSeconds(48 * 3600);
         Installment octPaid = due(1, "2026-10-10T11:00:00Z", InstallmentStatus.PAID, "100000");
-        assertThat(LateCharges.dailyOn(List.of(octPaid, NOV, DEC), LocalDate.of(2026, 11, 11), RATE))
-                .isEqualByComparingTo("180");
+        assertThat(LateCharges.dailyAt(List.of(octPaid, NOV, DEC), at, RATE)).isEqualByComparingTo("180");
         // Part paid is still unpaid: charged on the whole instalment.
         Installment novPart = due(2, "2026-11-10T11:00:00Z", InstallmentStatus.OVERDUE, "40000");
-        assertThat(LateCharges.dailyOn(List.of(octPaid, novPart, DEC), LocalDate.of(2026, 11, 11), RATE))
-                .isEqualByComparingTo("180");
+        assertThat(LateCharges.dailyAt(List.of(octPaid, novPart, DEC), at, RATE)).isEqualByComparingTo("180");
     }
 
     @Test
-    void neverChargesDaysBeforeItWentLiveOrADayTwice() {
+    void neverChargesBeforeItWentLiveOrTwice() {
         List<Installment> schedule = List.of(OCT, NOV, DEC);
-        LocalDate live = LocalDate.of(2026, 11, 23);
-        // Both overdue long before, but the first day charged is the day it went live.
-        assertThat(LateCharges.toCharge(schedule, null, live, live, RATE)).isEqualByComparingTo("360");
-        assertThat(LateCharges.toCharge(schedule, null, live, live.plusDays(4), RATE)).isEqualByComparingTo("1800");
-        // Already charged through today: nothing more.
-        assertThat(LateCharges.toCharge(schedule, live.plusDays(4), live, live.plusDays(4), RATE)).isZero();
-        assertThat(LateCharges.toCharge(schedule, live.plusDays(4), live, live.plusDays(6), RATE)).isEqualByComparingTo("720");
+        // Live from midnight Lagos time on 23 Nov; both overdue long before.
+        Instant live = Instant.parse("2026-11-22T23:00:00Z");
+        // Each charges at 11:00Z daily: by noon Lagos on the 23rd, one charge each.
+        Instant noon23 = Instant.parse("2026-11-23T11:00:00Z");
+        assertThat(LateCharges.toCharge(schedule, null, live, noon23, RATE)).isEqualByComparingTo("360");
+        assertThat(LateCharges.toCharge(schedule, null, live, noon23.plusSeconds(4 * 86400), RATE)).isEqualByComparingTo("1800");
+        // Already charged through now: nothing more.
+        Instant through = noon23.plusSeconds(4 * 86400);
+        assertThat(LateCharges.toCharge(schedule, through, live, through, RATE)).isZero();
+        assertThat(LateCharges.toCharge(schedule, through, live, through.plusSeconds(2 * 86400), RATE)).isEqualByComparingTo("720");
     }
 }

@@ -13,7 +13,6 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -28,9 +27,9 @@ import lombok.Setter;
  * loan will ever be charged at. A change to the platform rate card cannot reach
  * a running loan because a running loan never reads the rate card again.
  *
- * <p><b>Late charges.</b> From the day after an instalment is due, a share of
- * that instalment (0.18% by default, set in Controls) is added to {@link #lateCharges} every day until it
- * is paid (see {@link LateCharges}). {@link #totalRepayable()} stays the
+ * <p><b>Late charges.</b> 48 hours after an instalment is due, a share of
+ * that instalment (0.18% by default, set in Controls) is added to {@link #lateCharges}, then again every
+ * 24 hours until it is paid (see {@link LateCharges}). {@link #totalRepayable()} stays the
  * agreed price; {@link #totalOwed()} is that plus the late charges.
  */
 @Entity
@@ -120,13 +119,13 @@ public class Loan {
     @Column(name = "rebate_granted", nullable = false, precision = 19, scale = 2)
     private BigDecimal rebateGranted = Money.zero();
 
-    /** Late charges added so far: 0.18% of each missed instalment for each day it is overdue. */
+    /** Late charges added so far: 0.18% of each missed instalment 48 hours after it was due, then every 24 hours. */
     @Column(name = "late_charges", nullable = false, precision = 19, scale = 2)
     private BigDecimal lateCharges = Money.zero();
 
-    /** The last Lagos day a late charge was added for, so no day is charged twice. */
+    /** The moment late charges were last added up to, so no charge is added twice. */
     @Column(name = "late_charged_through")
-    private LocalDate lateChargedThrough;
+    private Instant lateChargedThrough;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 24)
@@ -187,7 +186,7 @@ public class Loan {
     }
 
     /** Adds {@code added} in late charges, charged up to and including {@code through}. */
-    public BigDecimal addLateCharges(BigDecimal added, LocalDate through) {
+    public BigDecimal addLateCharges(BigDecimal added, Instant through) {
         this.lateCharges = Money.add(lateCharges(), added);
         this.lateChargedThrough = through;
         return added;
