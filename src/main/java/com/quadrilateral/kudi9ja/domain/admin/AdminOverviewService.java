@@ -266,9 +266,8 @@ public class AdminOverviewService {
         List<Installment> missed = open
                 ? schedule.stream().filter(i -> i.status() == InstallmentStatus.OVERDUE).toList()
                 : List.of();
-        // Late charges still unpaid are past due too: whatever is owed beyond the agreed total.
-        BigDecimal unpaidLate = Money.floorAtZero(Money.subtract(outstanding,
-                Money.floorAtZero(Money.subtract(totalRepayable, repaid == null ? Money.zero() : repaid))));
+        // Late charges still unpaid are past due too: whatever is owed beyond what the instalments still need.
+        BigDecimal unpaidLate = open ? Loan.unpaidLateCharges(outstanding, schedule) : Money.zero();
         BigDecimal pastDue = Money.add(
                 missed.stream().map(Installment::outstanding).reduce(Money.zero(), Money::add), unpaidLate);
         Instant oldest = missed.isEmpty() ? null : missed.get(0).dueDate();

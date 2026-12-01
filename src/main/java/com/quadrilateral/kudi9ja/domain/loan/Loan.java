@@ -276,7 +276,9 @@ public class Loan {
      * loan, n weeks — after disbursement.
      * Each instalment's status comes from pouring what has been repaid into
      * them oldest-first — which is why a schedule is derived rather than
-     * stored: it can never disagree with the ledger.
+     * stored: it can never disagree with the ledger. Money clears the
+     * instalments already due first, then the late charges, and only then
+     * the instalments still to come.
      */
     public List<Installment> schedule(Instant now) {
         int count = installmentCount();
@@ -289,11 +291,17 @@ public class Loan {
         // schedule always sums to exactly the total repayable.
         List<Finance.InstalmentPart> plan = instalmentPlan();
         BigDecimal covered = Money.add(amountRepaid, rebateGranted);
+        boolean lateTaken = false;
 
         for (int i = 0; i < count; i++) {
             Instant due = frequency().due(disbursedAt, i + 1);
             Finance.InstalmentPart part = plan.get(i);
             BigDecimal amount = part.total();
+
+            if (!lateTaken && !now.isAfter(due)) {
+                covered = Money.subtract(covered, Money.min(Money.floorAtZero(covered), lateCharges()));
+                lateTaken = true;
+            }
 
             BigDecimal paidHere = Money.min(Money.floorAtZero(covered), amount);
             covered = Money.subtract(covered, paidHere);
@@ -316,16 +324,24 @@ public class Loan {
 
     /**
      * What is owed on instalments whose day has passed, plus any late charges
-     * still unpaid. Repayments clear the instalments first, the late charges last.
+     * still unpaid. Repayments clear the instalments already due first, then
+     * the late charges, then the instalments still to come (see {@link #schedule}).
      */
     public BigDecimal pastDue(Instant now) {
-        BigDecimal instalments = schedule(now).stream()
+        List<Installment> schedule = schedule(now);
+        BigDecimal instalments = schedule.stream()
                 .filter(installment -> installment.status() == InstallmentStatus.OVERDUE)
                 .map(Installment::outstanding)
                 .reduce(Money.zero(), Money::add);
-        BigDecimal paidTowardsLate = Money.floorAtZero(
-                Money.subtract(Money.add(amountRepaid, rebateGranted), totalRepayable()));
-        return Money.add(instalments, Money.floorAtZero(Money.subtract(lateCharges(), paidTowardsLate)));
+        return Money.add(instalments, unpaidLateCharges(outstanding(), schedule));
+    }
+
+    /** Late charges still unpaid: whatever is owed beyond what the instalments still need. */
+    public static BigDecimal unpaidLateCharges(BigDecimal outstanding, List<Installment> schedule) {
+        BigDecimal instalmentsLeft = schedule.stream()
+                .map(Installment::outstanding)
+                .reduce(Money.zero(), Money::add);
+        return Money.floorAtZero(Money.subtract(outstanding, instalmentsLeft));
     }
 
     /** The next instalment owed, or empty once the loan is settled. */
