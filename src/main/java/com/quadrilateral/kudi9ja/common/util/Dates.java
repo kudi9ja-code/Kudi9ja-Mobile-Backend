@@ -78,4 +78,20 @@ public final class Dates {
     public static Instant endOfLagosDay(Instant instant) {
         return instant.atZone(LAGOS).toLocalDate().plusDays(1).atStartOfDay(LAGOS).toInstant();
     }
+
+    /**
+     * Whether a repayment due at {@code due} is overdue at {@code now}. The
+     * whole due day (Lagos) is still on time; it is overdue from midnight after.
+     */
+    public static boolean isOverdue(Instant due, Instant now) {
+        return due != null && now != null && !now.isBefore(endOfLagosDay(due));
+    }
+
+    /** Lagos calendar days a repayment is overdue: 1 on the day after its due day, 0 if not overdue. */
+    public static long daysOverdue(Instant due, Instant now) {
+        if (!isOverdue(due, now)) {
+            return 0;
+        }
+        return ChronoUnit.DAYS.between(lagosDate(due), lagosDate(now));
+    }
 }

@@ -1,5 +1,6 @@
 package com.quadrilateral.kudi9ja.domain.loan;
 
+import com.quadrilateral.kudi9ja.common.util.Dates;
 import com.quadrilateral.kudi9ja.common.util.Money;
 import com.quadrilateral.kudi9ja.finance.Finance;
 import jakarta.persistence.Column;
@@ -298,7 +299,7 @@ public class Loan {
             Finance.InstalmentPart part = plan.get(i);
             BigDecimal amount = part.total();
 
-            if (!lateTaken && !now.isAfter(due)) {
+            if (!lateTaken && !Dates.isOverdue(due, now)) {
                 covered = Money.subtract(covered, Money.min(Money.floorAtZero(covered), lateCharges()));
                 lateTaken = true;
             }
@@ -309,7 +310,7 @@ public class Loan {
             InstallmentStatus status;
             if (Money.gte(paidHere, amount)) {
                 status = InstallmentStatus.PAID;
-            } else if (now.isAfter(due)) {
+            } else if (Dates.isOverdue(due, now)) {
                 status = InstallmentStatus.OVERDUE;
             } else if (Money.isPositive(paidHere)) {
                 status = InstallmentStatus.PARTIAL;

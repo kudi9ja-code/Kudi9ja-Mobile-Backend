@@ -2,6 +2,7 @@ package com.quadrilateral.kudi9ja.domain.group;
 
 import com.quadrilateral.kudi9ja.common.error.ApiException;
 import com.quadrilateral.kudi9ja.common.error.ErrorCode;
+import com.quadrilateral.kudi9ja.common.util.Dates;
 import com.quadrilateral.kudi9ja.common.util.Money;
 import com.quadrilateral.kudi9ja.domain.admin.AdminAccessService;
 import com.quadrilateral.kudi9ja.domain.admin.AdminRole;
@@ -358,7 +359,7 @@ public class LoanGroupService {
             } else if (p != null) {
                 BigDecimal owed = p.outstanding();
                 Instant due = p.dueDate();
-                boolean overdue = Money.isPositive(owed) && due != null && now.isAfter(due);
+                boolean overdue = Money.isPositive(owed) && Dates.isOverdue(due, now);
                 out.add(new LoanGroupDtos.LoanGroupMemberView(m.getId(), null, p.getId(), p.getFullName(), null, p.getPhone(),
                         false, 1, p.getPrincipal(), owed, overdue, due, m.getAddedAt(), m.getAddedBy()));
             }

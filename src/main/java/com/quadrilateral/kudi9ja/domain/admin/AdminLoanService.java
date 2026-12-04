@@ -2,6 +2,7 @@ package com.quadrilateral.kudi9ja.domain.admin;
 
 import com.quadrilateral.kudi9ja.common.error.ApiException;
 import com.quadrilateral.kudi9ja.common.error.ErrorCode;
+import com.quadrilateral.kudi9ja.common.util.Dates;
 import com.quadrilateral.kudi9ja.common.util.Money;
 import com.quadrilateral.kudi9ja.config.Kudi9jaProperties;
 import com.quadrilateral.kudi9ja.domain.audit.AuditCategory;
@@ -230,9 +231,7 @@ public class AdminLoanService {
 
     private AdminDtos.AdminLoanRow toRow(Loan loan, Instant now) {
         User borrower = users.findById(loan.getUserId()).orElse(null);
-        long overdueDays = loan.getDueDate() == null || !now.isAfter(loan.getDueDate())
-                ? 0
-                : ChronoUnit.DAYS.between(loan.getDueDate(), now);
+        long overdueDays = Dates.daysOverdue(loan.getDueDate(), now);
 
         return new AdminDtos.AdminLoanRow(
                 loan.getId(),

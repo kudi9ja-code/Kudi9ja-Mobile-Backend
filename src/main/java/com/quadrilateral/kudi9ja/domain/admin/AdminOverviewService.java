@@ -1,5 +1,6 @@
 package com.quadrilateral.kudi9ja.domain.admin;
 
+import com.quadrilateral.kudi9ja.common.util.Dates;
 import com.quadrilateral.kudi9ja.common.util.Money;
 import com.quadrilateral.kudi9ja.domain.audit.AuditCategory;
 import com.quadrilateral.kudi9ja.domain.audit.AuditEntry;
@@ -27,7 +28,6 @@ import com.quadrilateral.kudi9ja.web.dto.RepaymentDtos;
 import java.time.Duration;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -242,7 +242,7 @@ public class AdminOverviewService {
             Instant due = paper.dueDate();
             LoanStatus status = Money.isZeroOrLess(outstanding)
                     ? LoanStatus.REPAID
-                    : due != null && now.isAfter(due) ? LoanStatus.OVERDUE : LoanStatus.ACTIVE;
+                    : Dates.isOverdue(due, now) ? LoanStatus.OVERDUE : LoanStatus.ACTIVE;
             rows.add(row(
                     "OFFLINE", paper.getId(), null,
                     paper.getFullName(), "", paper.getPhone(),
@@ -283,7 +283,7 @@ public class AdminOverviewService {
                 management, flat, perRepayment, fees,
                 Money.of(totalRepayable), Money.of(repaid == null ? Money.zero() : repaid), outstanding,
                 pastDue, missed.size(), oldest,
-                oldest == null ? 0 : Math.max(0, ChronoUnit.DAYS.between(oldest, now)),
+                oldest == null ? 0 : Dates.daysOverdue(oldest, now),
                 schedule.size(),
                 (int) schedule.stream().filter(i -> i.status() == InstallmentStatus.PAID).count(),
                 next == null ? null : next.dueDate(),

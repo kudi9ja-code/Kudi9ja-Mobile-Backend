@@ -1,5 +1,6 @@
 package com.quadrilateral.kudi9ja.domain.loan;
 
+import com.quadrilateral.kudi9ja.common.util.Dates;
 import com.quadrilateral.kudi9ja.common.util.Money;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -283,7 +284,7 @@ public class ImportedLoan {
         if (Money.isZeroOrLess(loan.outstanding())) {
             loan.setStatus(LoanStatus.REPAID);
             loan.setSettledAt(importedAt);
-        } else if (now.isAfter(loan.getDueDate())) {
+        } else if (Dates.isOverdue(loan.getDueDate(), now)) {
             loan.setStatus(LoanStatus.OVERDUE);
         } else {
             loan.setStatus(LoanStatus.ACTIVE);

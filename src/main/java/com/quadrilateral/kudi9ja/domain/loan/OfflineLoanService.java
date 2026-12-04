@@ -487,7 +487,7 @@ public class OfflineLoanService {
             loan.setAmountRepaid(Money.floorAtZero(Money.subtract(loan.getAmountRepaid(), amount)));
             if (reopens && Money.isPositive(loan.outstanding())) {
                 loan.setSettledAt(null);
-                loan.setStatus(loan.getDueDate() != null && Instant.now().isAfter(loan.getDueDate())
+                loan.setStatus(Dates.isOverdue(loan.getDueDate(), Instant.now())
                         ? LoanStatus.OVERDUE : LoanStatus.ACTIVE);
             }
             loans.save(loan);

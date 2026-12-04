@@ -2,6 +2,7 @@ package com.quadrilateral.kudi9ja.domain.loan;
 
 import com.quadrilateral.kudi9ja.common.error.ApiException;
 import com.quadrilateral.kudi9ja.common.error.ErrorCode;
+import com.quadrilateral.kudi9ja.common.util.Dates;
 import com.quadrilateral.kudi9ja.common.util.Money;
 import com.quadrilateral.kudi9ja.domain.notification.NotificationService;
 import com.quadrilateral.kudi9ja.domain.notification.NotifyKind;
@@ -544,7 +545,8 @@ public class LoanService {
      */
     @Transactional
     public int sweepOverdue(Instant now) {
-        List<Loan> pastDue = loans.findPastDue(now);
+        // Due on an earlier Lagos day: the due day itself is still on time.
+        List<Loan> pastDue = loans.findPastDue(Dates.startOfLagosDay(now).minusMillis(1));
         BigDecimal lateRate = settings.currentReadOnly().getLateChargeDailyRate();
 
         for (Loan loan : pastDue) {
