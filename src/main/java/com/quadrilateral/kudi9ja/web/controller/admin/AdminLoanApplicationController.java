@@ -107,7 +107,7 @@ public class AdminLoanApplicationController {
     }
 
     @PostMapping("/{applicationId}/offer")
-    @Operation(summary = "Change the rate, fees or months and send them to the customer to agree or turn down")
+    @Operation(summary = "Change the amount, rate, fees or months and send them to the customer to agree or turn down")
     public LoanApplicationDtos.AdminApplicationDetail offer(
             @PathVariable UUID applicationId,
             @Valid @RequestBody LoanApplicationDtos.OfferTermsRequest request) {
@@ -117,6 +117,7 @@ public class AdminLoanApplicationController {
                 applicationId,
                 actorOf(actor),
                 new LoanApplicationService.Offer(
+                        request.amount(),
                         request.months(),
                         fraction(request.interestRatePct()),
                         request.managementFee(),

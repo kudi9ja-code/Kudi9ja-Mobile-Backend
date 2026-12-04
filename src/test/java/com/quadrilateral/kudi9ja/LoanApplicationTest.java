@@ -550,6 +550,48 @@ class LoanApplicationTest {
         }
 
         @Test
+        @DisplayName("a changed amount is what is lent once the customer agrees")
+        void changedAmountIsLent() throws Exception {
+            SignUpFlow.Session admin = owner();
+            SignUpFlow.Session customer = fundedCustomer(admin);
+
+            BigDecimal before = balanceOf(customer);
+            String id = borrowing.apply(customer, "200000", 3, "Stock").get("id").asText();
+            offer(admin, id, "{\"amount\": 150000}");
+
+            JsonNode mine = getJson("/api/v1/loans/applications", customer).get(0);
+            assertThat(mine.get("amount").decimalValue()).isEqualByComparingTo("200000");
+            assertThat(mine.get("offer").get("amount").decimalValue()).isEqualByComparingTo("150000");
+
+            mvc.perform(post("/api/v1/loans/applications/{id}/agree", id)
+                            .header("Authorization", customer.bearer())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"pin\": \"" + SignUpFlow.PIN + "\"}"))
+                    .andExpect(status().isOk());
+            borrowing.approve(admin, id);
+
+            JsonNode loan = getJson("/api/v1/loans", customer).get(0);
+            assertThat(loan.get("principal").decimalValue()).isEqualByComparingTo("150000");
+            // The settings' management fee for 150,000 (not for 200,000) comes off the payout.
+            assertThat(loan.get("processingFee").decimalValue()).isEqualByComparingTo("5000");
+            assertThat(balanceOf(customer)).isEqualByComparingTo(before.add(new BigDecimal("145000")));
+        }
+
+        @Test
+        @DisplayName("an amount outside the lending limits is refused")
+        void amountOutsideLimitsRefused() throws Exception {
+            SignUpFlow.Session admin = owner();
+            SignUpFlow.Session customer = fundedCustomer(admin);
+
+            String id = borrowing.apply(customer, "200000", 3, "Stock").get("id").asText();
+            mvc.perform(post("/api/v1/admin/loan-applications/{id}/offer", id)
+                            .header("Authorization", admin.bearer())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"amount\": 1000000000}"))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
         @DisplayName("turning the changed terms down ends the application and lends nothing")
         void turningDownEndsIt() throws Exception {
             SignUpFlow.Session admin = owner();

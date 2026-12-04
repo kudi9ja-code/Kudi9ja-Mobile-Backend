@@ -221,10 +221,14 @@ public class LoanApplication {
 
     // -- Terms the admin changed --------------------------------------------
     //
-    // Set together when a reviewing admin changes the rate, the management fee,
+    // Set together when a reviewing admin changes the amount, the rate, the management fee,
     // the transaction fee or the months. The whole set is kept, changed or not,
     // so the loan is priced from one place. Lent on only once the customer has
     // agreed (termsAgreedAt); null on an application priced as asked.
+
+    /** In naira, the amount lent. Null on offers made before amounts could change: the amount applied for. */
+    @Column(name = "proposed_amount", precision = 19, scale = 2)
+    private BigDecimal proposedAmount;
 
     @Column(name = "proposed_months")
     private Integer proposedMonths;
@@ -270,6 +274,16 @@ public class LoanApplication {
     /** Changed terms the customer has agreed to, which the loan is lent on. */
     public boolean hasAgreedTerms() {
         return hasProposal() && termsAgreedAt != null;
+    }
+
+    /** The amount offered: the changed one, or the amount applied for. */
+    public BigDecimal offeredAmount() {
+        return proposedAmount != null ? proposedAmount : amount;
+    }
+
+    /** The amount lent if approved now. */
+    public BigDecimal lendingAmount() {
+        return hasAgreedTerms() ? offeredAmount() : amount;
     }
 
     /** The months the loan runs for if approved now. */

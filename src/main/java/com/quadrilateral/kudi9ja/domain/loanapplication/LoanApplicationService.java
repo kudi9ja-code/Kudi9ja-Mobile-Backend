@@ -318,7 +318,7 @@ public class LoanApplicationService {
         boolean agreed = application.hasAgreedTerms();
 
         LoanService.Assessed assessed = loans.assess(
-                application.getUserId(), application.getAmount(), application.lendingMonths(),
+                application.getUserId(), application.lendingAmount(), application.lendingMonths(),
                 application.getRepaymentFrequency(), agreed);
 
         Loan loan = loans.disburse(
@@ -347,7 +347,7 @@ public class LoanApplicationService {
                 actor,
                 AuditCategory.LOAN,
                 "Loan application approved",
-                actor.name() + " approved " + Money.naira(application.getAmount()) + " for "
+                actor.name() + " approved " + Money.naira(application.lendingAmount()) + " for "
                         + application.getCustomerName() + " over " + application.lendingMonths()
                         + " months"
                         + (agreed ? " on the changed terms the customer agreed to (" + termsSummary(application) + ")" : "")
@@ -417,12 +417,14 @@ public class LoanApplicationService {
      * The terms an admin offers instead of the ones the application is priced
      * on. Each is optional; one left out keeps what the application has now.
      *
+     * @param amount           in naira, the amount lent
      * @param flatRate         flat interest for the whole loan, as a fraction
      * @param managementFee    in naira, taken from the payout
      * @param repaymentFeeRate on each repayment, as a fraction of the instalment
      */
     public record Offer(
-            Integer months, BigDecimal flatRate, BigDecimal managementFee, BigDecimal repaymentFeeRate, String note) {
+            BigDecimal amount, Integer months, BigDecimal flatRate, BigDecimal managementFee,
+            BigDecimal repaymentFeeRate, String note) {
     }
 
     /**
@@ -444,6 +446,14 @@ public class LoanApplicationService {
         LendingTerms t = loans.termsFor(application.getUserId());
         LoanService.Pricing current = currentPricing(application, t);
         int currentMonths = application.lendingMonths();
+        BigDecimal currentAmount = Money.of(application.lendingAmount());
+
+        BigDecimal amount = offer.amount() == null ? currentAmount : Money.of(offer.amount());
+        if (Money.lt(amount, t.minAmount()) || Money.gt(amount, t.maxAmount())) {
+            throw ApiException.validation("The amount has to be between " + Money.naira(t.minAmount())
+                    + " and " + Money.naira(t.maxAmount()) + ".");
+        }
+        boolean amountChanged = amount.compareTo(currentAmount) != 0;
 
         int months = offer.months() == null ? currentMonths : offer.months();
         if (months < 1 || months > t.maxTenureMonths()) {
@@ -453,19 +463,23 @@ public class LoanApplicationService {
         BigDecimal rate = offer.flatRate() != null
                 ? offer.flatRate()
                 : months == currentMonths ? current.flatRate() : t.rateFor(months);
-        BigDecimal fee = offer.managementFee() == null ? current.managementFee() : Money.of(offer.managementFee());
+        // A new amount with no fee given takes the fee the settings set for it.
+        BigDecimal fee = offer.managementFee() != null
+                ? Money.of(offer.managementFee())
+                : amountChanged ? LoanService.standardPricing(t, amount, months).managementFee() : current.managementFee();
         BigDecimal feeRate = offer.repaymentFeeRate() == null ? current.repaymentFeeRate() : offer.repaymentFeeRate();
 
         if (rate.signum() < 0 || rate.compareTo(BigDecimal.ONE) > 0) {
             throw ApiException.validation("The interest rate has to be between 0% and 100%.");
         }
-        if (fee.signum() < 0 || !Money.lt(fee, application.getAmount())) {
+        if (fee.signum() < 0 || !Money.lt(fee, amount)) {
             throw ApiException.validation("The management fee has to be less than the amount lent.");
         }
         if (feeRate.signum() < 0 || feeRate.compareTo(new BigDecimal("0.2")) > 0) {
             throw ApiException.validation("The transaction fee has to be between 0% and 20% of each repayment.");
         }
-        boolean changed = months != currentMonths
+        boolean changed = amountChanged
+                || months != currentMonths
                 || rate.compareTo(current.flatRate()) != 0
                 || fee.compareTo(current.managementFee()) != 0
                 || feeRate.compareTo(current.repaymentFeeRate()) != 0;
@@ -475,6 +489,7 @@ public class LoanApplicationService {
         }
 
         String note = offer.note() == null || offer.note().isBlank() ? null : offer.note().trim();
+        application.setProposedAmount(amount);
         application.setProposedMonths(months);
         application.setProposedFlatRate(rate);
         application.setProposedManagementFee(fee);
@@ -499,8 +514,8 @@ public class LoanApplicationService {
                 actor,
                 AuditCategory.LOAN,
                 "Loan application terms changed",
-                actor.name() + " offered " + application.getCustomerName() + " "
-                        + Money.naira(application.getAmount()) + " on changed terms: " + termsSummary(saved)
+                actor.name() + " offered " + application.getCustomerName() + " changed terms on their "
+                        + Money.naira(application.getAmount()) + " application: " + termsSummary(saved)
                         + (note == null ? "." : ". Note: " + note),
                 application.getUserId(),
                 application.getCustomerRef());
@@ -526,7 +541,7 @@ public class LoanApplicationService {
                 customerActor(userId),
                 AuditCategory.LOAN,
                 "Changed loan terms agreed",
-                application.getCustomerName() + " agreed to borrow " + Money.naira(application.getAmount())
+                application.getCustomerName() + " agreed to borrow " + Money.naira(application.offeredAmount())
                         + " on the changed terms: " + termsSummary(saved) + ". Back with the team for a decision.",
                 userId,
                 application.getCustomerRef());
@@ -590,9 +605,10 @@ public class LoanApplicationService {
                 application.getProposedRepaymentFeeRate());
     }
 
-    /** "6 months, 30% interest, ₦5,000.00 management fee, 2% transaction fee on each repayment". */
+    /** "₦200,000.00 over 6 months, 30% interest, ₦5,000.00 management fee, 2% transaction fee on each repayment". */
     private static String termsSummary(LoanApplication application) {
-        return application.getProposedMonths() + (application.getProposedMonths() == 1 ? " month, " : " months, ")
+        return Money.naira(application.offeredAmount()) + " over "
+                + application.getProposedMonths() + (application.getProposedMonths() == 1 ? " month, " : " months, ")
                 + pct(application.getProposedFlatRate()) + " interest, "
                 + Money.naira(application.getProposedManagementFee()) + " management fee, "
                 + pct(application.getProposedRepaymentFeeRate()) + " transaction fee on each repayment";

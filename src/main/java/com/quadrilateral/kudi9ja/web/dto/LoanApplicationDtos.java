@@ -226,11 +226,13 @@ public final class LoanApplicationDtos {
      * Terms the reviewing admin changed, as a whole set. Null on an
      * application priced as asked.
      *
+     * @param amount           in naira, the amount lent: the amount applied for unless changed
      * @param flatRate         flat interest for the whole loan, as a fraction
      * @param repaymentFeeRate on each repayment, as a fraction of the instalment
      * @param agreedAt         when the customer agreed; null while they have not
      */
     public record TermsOffer(
+            BigDecimal amount,
             int months,
             BigDecimal flatRate,
             BigDecimal managementFee,
@@ -245,6 +247,7 @@ public final class LoanApplicationDtos {
                 return null;
             }
             return new TermsOffer(
+                    application.offeredAmount(),
                     application.getProposedMonths(),
                     application.getProposedFlatRate(),
                     application.getProposedManagementFee(),
@@ -258,7 +261,7 @@ public final class LoanApplicationDtos {
         /** The same, without which admin sent it: the customer is told by the team, not a person's email. */
         public static TermsOffer forCustomer(LoanApplication application) {
             TermsOffer offer = of(application);
-            return offer == null ? null : new TermsOffer(offer.months(), offer.flatRate(), offer.managementFee(),
+            return offer == null ? null : new TermsOffer(offer.amount(), offer.months(), offer.flatRate(), offer.managementFee(),
                     offer.repaymentFeeRate(), offer.note(), offer.offeredAt(), null, offer.agreedAt());
         }
     }
@@ -400,6 +403,9 @@ public final class LoanApplicationDtos {
      * as an admin types them: 30 for 30%. Any left out keep what it has now.
      */
     public record OfferTermsRequest(
+            @DecimalMin(value = "1", message = "Enter the amount to lend.")
+            BigDecimal amount,
+
             @Min(value = 1, message = "A loan runs for at least a month.")
             @Max(value = 60, message = "That tenure is not offered.")
             Integer months,
