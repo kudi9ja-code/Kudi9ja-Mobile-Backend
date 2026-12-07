@@ -113,6 +113,16 @@ public class LoanApplicationController {
                 applications.mine(currentUser.requireId(), applicationId));
     }
 
+    @GetMapping("/{applicationId}/documents/{index}")
+    @Operation(summary = "A file you sent with one of your applications")
+    public ResponseEntity<org.springframework.core.io.InputStreamResource> document(
+            @PathVariable UUID applicationId, @PathVariable int index) {
+        LoanApplicationService.DocumentContent content =
+                applications.myDocument(currentUser.requireId(), applicationId, index);
+        return SupportFiles.serve(new com.quadrilateral.kudi9ja.domain.support.SupportService.AttachmentContent(
+                content.filename(), content.contentType(), content.content()));
+    }
+
     @PostMapping("/{applicationId}/withdraw")
     @Operation(summary = "Withdraw an application nobody has decided yet")
     public LoanApplicationDtos.LoanApplicationResponse withdraw(@PathVariable UUID applicationId) {

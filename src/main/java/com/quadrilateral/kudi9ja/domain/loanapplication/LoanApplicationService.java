@@ -272,6 +272,17 @@ public class LoanApplicationService {
 
     @Transactional(readOnly = true)
     public Page<LoanApplication> queue(LoanApplicationStatus status, Pageable pageable) {
+        return queue(status, null, pageable);
+    }
+
+    /** The queue, narrowed to one customer when {@code customerId} is given. */
+    @Transactional(readOnly = true)
+    public Page<LoanApplication> queue(LoanApplicationStatus status, UUID customerId, Pageable pageable) {
+        if (customerId != null) {
+            return status == null
+                    ? applications.findByUserIdOrderBySubmittedAtDesc(customerId, pageable)
+                    : applications.findByUserIdAndStatusOrderBySubmittedAtDesc(customerId, status, pageable);
+        }
         return status == null
                 ? applications.findAllByOrderBySubmittedAtDesc(pageable)
                 : applications.findByStatusOrderBySubmittedAtDesc(status, pageable);
@@ -299,6 +310,26 @@ public class LoanApplicationService {
      */
     public String documentUrl(String key) {
         return documents.signedUrl(key, properties.storage().signedUrlTtl());
+    }
+
+    /** A file the customer sent with their own application, opened by them. */
+    public record DocumentContent(String filename, String contentType, java.io.InputStream content) {
+    }
+
+    /**
+     * One of the customer's own uploaded documents, by its place in
+     * {@link LoanApplication#allDocuments()}: statement, selfie, then photos.
+     * Only ever the caller's own application.
+     */
+    @Transactional(readOnly = true)
+    public DocumentContent myDocument(UUID userId, UUID applicationId, int index) {
+        LoanApplication application = mine(userId, applicationId);
+        List<StoredDocument> all = application.allDocuments();
+        if (index < 0 || index >= all.size()) {
+            throw ApiException.notFound("That document");
+        }
+        StoredDocument document = all.get(index);
+        return new DocumentContent("document-" + (index + 1), document.getContentType(), documents.open(document.getKey()));
     }
 
     // -- Deciding -----------------------------------------------------------

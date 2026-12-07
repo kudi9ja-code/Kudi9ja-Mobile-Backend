@@ -61,12 +61,13 @@ public class AdminLoanApplicationController {
     @Operation(summary = "The application queue, filterable by status")
     public PageResponse<LoanApplicationDtos.AdminApplicationRow> queue(
             @RequestParam(required = false) LoanApplicationStatus status,
+            @RequestParam(required = false) UUID customerId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
 
         access.requireCanView();
         return PageResponse.of(
-                applications.queue(status, PageRequest.of(page, Math.min(size, 100))),
+                applications.queue(status, customerId, PageRequest.of(page, Math.min(size, 100))),
                 LoanApplicationDtos.AdminApplicationRow::from);
     }
 

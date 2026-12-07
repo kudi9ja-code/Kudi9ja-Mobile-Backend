@@ -174,12 +174,16 @@ public final class LoanApplicationDtos {
     }
 
     /**
-     * What the customer sees of their own application.
-     *
-     * <p>No document URLs: the customer uploaded these files and has them
-     * already, and minting a signed link to a bank statement for anybody who
-     * asks is a way of handing one out. The rejection reason is the field that
-     * matters here — it is the whole point of telling them.
+     * One file the customer sent, as they see it. The URL is their own
+     * endpoint, which needs their session and serves only their application;
+     * no signed link is minted.
+     */
+    public record CustomerDocument(String label, String contentType, Long sizeBytes, String url) {
+    }
+
+    /**
+     * What the customer sees of their own application: everything they sent,
+     * the files included, and what became of it.
      */
     public record LoanApplicationResponse(
             UUID id,
@@ -192,6 +196,8 @@ public final class LoanApplicationDtos {
             BigDecimal monthlyIncome,
             List<GuarantorPayload> guarantors,
             int documentsAttached,
+            List<CustomerDocument> documents,
+            String statementPassword,
             LoanApplicationStatus status,
             String statusLabel,
             Instant submittedAt,
@@ -201,6 +207,22 @@ public final class LoanApplicationDtos {
             TermsOffer offer) {
 
         public static LoanApplicationResponse from(LoanApplication application) {
+            List<CustomerDocument> docs = new java.util.ArrayList<>();
+            String base = "/api/v1/loans/applications/" + application.getId() + "/documents/";
+            int n = 0;
+            if (application.getBankStatement() != null) {
+                StoredDocument d = application.getBankStatement();
+                docs.add(new CustomerDocument("Bank statement", d.getContentType(), d.getSizeBytes(), base + n++));
+            }
+            if (application.getSelfie() != null) {
+                StoredDocument d = application.getSelfie();
+                docs.add(new CustomerDocument("Your photo", d.getContentType(), d.getSizeBytes(), base + n++));
+            }
+            List<StoredDocument> photos = application.getBusinessPhotos();
+            for (int i = 0; i < photos.size(); i++) {
+                StoredDocument d = photos.get(i);
+                docs.add(new CustomerDocument("Business premises " + (i + 1), d.getContentType(), d.getSizeBytes(), base + n++));
+            }
             return new LoanApplicationResponse(
                     application.getId(),
                     application.getAmount(),
@@ -212,6 +234,8 @@ public final class LoanApplicationDtos {
                     application.getMonthlyIncome(),
                     application.getGuarantors().stream().map(GuarantorPayload::from).toList(),
                     application.allDocuments().size(),
+                    docs,
+                    application.getStatementPassword(),
                     application.getStatus(),
                     application.getStatus().label(),
                     application.getSubmittedAt(),

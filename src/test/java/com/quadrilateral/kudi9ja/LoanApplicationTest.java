@@ -651,10 +651,10 @@ class LoanApplicationTest {
                     .contains("/api/v1/admin/receipts/")
                     .contains("signature=");
             // The statement is stored as sent, lock and all, so the admin is
-            // told what opens it — and the customer's own view is not, because
-            // it is theirs and they already know it.
+            // told what opens it. The customer sees it too: everything on their
+            // own application is shown back to them.
             assertThat(detail.get("statementPassword").asText()).isEqualTo("15081990");
-            assertThat(application.has("statementPassword")).isFalse();
+            assertThat(application.get("statementPassword").asText()).isEqualTo("15081990");
             assertThat(detail.get("selfie").get("url").asText()).contains("signature=");
             assertThat(detail.get("businessPhotos")).hasSize(3);
             assertThat(detail.get("guarantors")).hasSize(1);
@@ -667,6 +667,52 @@ class LoanApplicationTest {
             assertThat(detail.get("monthlyIncome").decimalValue())
                     .isEqualByComparingTo("450000.00");
         }
+
+        @Test
+        @DisplayName("the queue narrows to one customer")
+        void queueByCustomer() throws Exception {
+            SignUpFlow.Session admin = owner();
+            SignUpFlow.Session customer = fundedCustomer(admin);
+            JsonNode application = borrowing.apply(customer, "200000", 3, "Stock");
+
+            JsonNode theirs = getJson(
+                    "/api/v1/admin/loan-applications?customerId=" + customer.userId(), admin);
+            assertThat(theirs.get("items")).hasSize(1);
+            assertThat(theirs.get("items").get(0).get("id").asText())
+                    .isEqualTo(application.get("id").asText());
+        }
+    }
+
+    @Nested
+    @DisplayName("The customer's view")
+    class CustomerView {
+
+        @Test
+        @DisplayName("lists every file sent, and opens only their own")
+        void ownDocuments() throws Exception {
+            SignUpFlow.Session admin = owner();
+            SignUpFlow.Session customer = fundedCustomer(admin);
+            JsonNode application = borrowing.apply(customer, "200000", 3, "Stock");
+
+            JsonNode docs = application.get("documents");
+            assertThat(docs).hasSize(5);
+            assertThat(docs.get(0).get("label").asText()).isEqualTo("Bank statement");
+            String url = docs.get(0).get("url").asText();
+
+            mvc.perform(get(url).header("Authorization", customer.bearer()))
+                    .andExpect(status().isOk());
+            mvc.perform(get(url.replaceAll("/[0-9]+$", "/99")).header("Authorization", customer.bearer()))
+                    .andExpect(status().isNotFound());
+
+            SignUpFlow.Session stranger = fundedCustomer(admin);
+            mvc.perform(get(url).header("Authorization", stranger.bearer()))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Nested
+    @DisplayName("The admin's queue")
+    class AdminQueue {
 
         @Test
         @DisplayName("the queue shows what is waiting")

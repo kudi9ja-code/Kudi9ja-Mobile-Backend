@@ -16,6 +16,11 @@ public interface LoanApplicationRepository extends JpaRepository<LoanApplication
 
     List<LoanApplication> findByUserIdOrderBySubmittedAtDesc(UUID userId);
 
+    Page<LoanApplication> findByUserIdOrderBySubmittedAtDesc(UUID userId, Pageable pageable);
+
+    Page<LoanApplication> findByUserIdAndStatusOrderBySubmittedAtDesc(
+            UUID userId, LoanApplicationStatus status, Pageable pageable);
+
     Optional<LoanApplication> findByIdAndUserId(UUID id, UUID userId);
 
     /**
