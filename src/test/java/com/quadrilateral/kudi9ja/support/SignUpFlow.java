@@ -127,7 +127,7 @@ public final class SignUpFlow {
                                 // The versions in force, the same ones the app
                                 // carries. A stale number here is refused.
                                 "acceptedVersions", Map.of(
-                                        "TERMS", "1.5", "PRIVACY", "1.5", "LENDING", "1.5"),
+                                        "TERMS", "1.5", "PRIVACY", "1.5", "LENDING", "1.6"),
                                 // Every account is signed for, as on the website.
                                 "signature", Map.of("image", SIGNATURE, "typedName", "Chioma Grace Adeyemi")))))
                 .andExpect(status().isCreated())
