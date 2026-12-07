@@ -10,9 +10,6 @@ import com.quadrilateral.kudi9ja.domain.loan.LoanStatus;
 import com.quadrilateral.kudi9ja.domain.notification.NotificationService;
 import com.quadrilateral.kudi9ja.domain.notification.NotifyKind;
 import com.quadrilateral.kudi9ja.domain.payout.WithdrawalService;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsPlan;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsPlanRepository;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsStatus;
 import com.quadrilateral.kudi9ja.domain.user.AccountStatus;
 import com.quadrilateral.kudi9ja.domain.user.User;
 import com.quadrilateral.kudi9ja.domain.user.UserRepository;
@@ -34,8 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  * changing where they stand.
  *
  * <p>Everything here is read-mostly. The panel does not move a customer's money
- * — pay-ins, withdrawals and loans each have their own service with their own
- * permission — and it cannot edit a customer's verified identity, because that
+ * pay-ins, withdrawals and loans each have their own service with their own
+ * permission, and it cannot edit a customer's verified identity, because that
  * was checked against the issuing institutions and letting an admin retype it
  * would undo the check.
  *
@@ -50,7 +47,6 @@ public class AdminCustomerService {
     private final AdminAccessService access;
     private final LedgerService ledger;
     private final WalletTransactionRepository transactions;
-    private final SavingsPlanRepository plans;
     private final LoanRepository loans;
     private final WithdrawalService withdrawals;
     private final NotificationService notifications;
@@ -62,7 +58,6 @@ public class AdminCustomerService {
             AdminAccessService access,
             LedgerService ledger,
             WalletTransactionRepository transactions,
-            SavingsPlanRepository plans,
             LoanRepository loans,
             WithdrawalService withdrawals,
             NotificationService notifications,
@@ -72,7 +67,6 @@ public class AdminCustomerService {
         this.access = access;
         this.ledger = ledger;
         this.transactions = transactions;
-        this.plans = plans;
         this.loans = loans;
         this.withdrawals = withdrawals;
         this.notifications = notifications;
@@ -149,13 +143,6 @@ public class AdminCustomerService {
     }
 
     @Transactional(readOnly = true)
-    public List<SavingsPlan> plans(UUID customerId) {
-        access.requireCanView();
-        require(customerId);
-        return plans.findByUserIdOrderByStartDateDesc(customerId);
-    }
-
-    @Transactional(readOnly = true)
     public List<Loan> loans(UUID customerId) {
         access.requireCanView();
         require(customerId);
@@ -167,7 +154,7 @@ public class AdminCustomerService {
      *
      * <p>A flag records a concern and nothing more: the customer keeps
      * transacting, and their app looks exactly as it did. It is the step before
-     * a freeze, not a quiet version of one — a customer whose money has stopped
+     * a freeze, not a quiet version of one, a customer whose money has stopped
      * moving is always told.
      */
     @Transactional
@@ -242,7 +229,7 @@ public class AdminCustomerService {
                     "Your account is on hold",
                     "Money cannot move in or out of your wallet at the moment. "
                             + "Reason given: " + reason.trim()
-                            + ". Your savings and any loan are unaffected. "
+                            + ". Any loan you have is unaffected. "
                             + "Contact support@kudi9ja.com and we will explain.");
         } else if (!was.canTransact()) {
             notifications.push(
@@ -260,7 +247,7 @@ public class AdminCustomerService {
      *
      * <p>Support's first question when somebody says their balance is wrong.
      * The balance is the running total of an append-only ledger and must be
-     * reconstructible from it, so a divergence is a defect to be chased — which
+     * reconstructible from it, so a divergence is a defect to be chased, which
      * is why this reports one and there is no endpoint anywhere that lets an
      * admin correct a balance by hand.
      */
@@ -278,14 +265,9 @@ public class AdminCustomerService {
 
         return new AdminDtos.CustomerFinancials(
                 ledger.balanceOf(id),
-                Money.of(plans.totalSaved(id)),
-                Money.of(transactions.totalInterestEarned(id)),
                 Money.of(transactions.totalDeposited(id)),
                 totalOwed(id),
                 withdrawals.pendingValueFor(id),
-                plans.findByUserIdAndStatusInOrderByMaturityDateAsc(
-                        id, List.of(SavingsStatus.ACTIVE)).size(),
-                plans.countByUserId(id),
                 loans.countByUserIdAndStatus(id, LoanStatus.ACTIVE),
                 loans.findByUserIdOrderByRequestedAtDesc(id).size(),
                 loans.countByUserIdAndStatus(id, LoanStatus.OVERDUE),

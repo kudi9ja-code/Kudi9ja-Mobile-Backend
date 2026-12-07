@@ -27,7 +27,7 @@ public interface LoanApplicationRepository extends JpaRepository<LoanApplication
      * Whether this customer already has one waiting.
      *
      * <p>One at a time. A second application while the first is unread is not a
-     * second request for money — it is the same request, sent again because
+     * second request for money, it is the same request, sent again because
      * nothing visible happened, and it doubles the queue an admin has to read
      * without adding anything to it.
      */

@@ -34,9 +34,8 @@ import lombok.Setter;
  *       leaving the mistake visible rather than erased.
  * </ul>
  *
- * <p>A running plan or loan never reads these anyway: every loan stores the
- * rate it was priced at and every savings plan stores its own interest, so a
- * change here can never rewrite history.
+ * <p>A running loan never reads these anyway: every loan stores the rate it
+ * was priced at, so a change here can never rewrite history.
  *
  * <p>Passcode length (6) and PIN length (4) are deliberately absent. Every
  * stored code is a hash of a code of that length, so changing it would lock
@@ -59,52 +58,6 @@ public class PlatformSettings {
     /** Who saved this version. "System" for the seeded first version. */
     @Column(name = "created_by", nullable = false, length = 160)
     private String createdBy = "System";
-
-    // Savings ---------------------------------------------------------------
-
-    /** The headline annual return on Fixed Savings, paid upfront. */
-    @Column(name = "savings_annual_rate", nullable = false, precision = 12, scale = 6)
-    private BigDecimal savingsAnnualRate;
-
-    /** Fixed Savings locks in days, not months. */
-    @Column(name = "min_lock_days", nullable = false)
-    private Integer minLockDays;
-
-    @Column(name = "max_lock_days", nullable = false)
-    private Integer maxLockDays;
-
-    /** The year the annual savings rate is spread over. */
-    @Column(name = "days_per_year", nullable = false)
-    private Integer daysPerYear;
-
-    @Column(name = "min_savings_amount", nullable = false, precision = 19, scale = 2)
-    private BigDecimal minSavingsAmount;
-
-    @Column(name = "max_savings_amount", nullable = false, precision = 19, scale = 2)
-    private BigDecimal maxSavingsAmount;
-
-    @Column(name = "target_rate_short", nullable = false, precision = 12, scale = 6)
-    private BigDecimal targetRateShort;
-
-    @Column(name = "target_rate_medium", nullable = false, precision = 12, scale = 6)
-    private BigDecimal targetRateMedium;
-
-    @Column(name = "target_rate_long", nullable = false, precision = 12, scale = 6)
-    private BigDecimal targetRateLong;
-
-    /** The month boundaries the three Target bonus rates switch at. */
-    @Column(name = "target_tier_medium", nullable = false)
-    private Integer targetTierMedium;
-
-    @Column(name = "target_tier_long", nullable = false)
-    private Integer targetTierLong;
-
-    @Column(name = "min_target_months", nullable = false)
-    private Integer minTargetMonths;
-
-    /** A Target Savings month, in days. Thirty at the shipped setting. */
-    @Column(name = "days_per_savings_month", nullable = false)
-    private Integer daysPerSavingsMonth;
 
     // Lending ---------------------------------------------------------------
 
@@ -245,17 +198,6 @@ public class PlatformSettings {
     @Column(name = "min_withdrawal_amount", nullable = false, precision = 19, scale = 2)
     private BigDecimal minWithdrawalAmount;
 
-    // Thrift ----------------------------------------------------------------
-
-    @Column(name = "min_circle_contribution", nullable = false, precision = 19, scale = 2)
-    private BigDecimal minCircleContribution;
-
-    @Column(name = "min_circle_members", nullable = false)
-    private Integer minCircleMembers;
-
-    @Column(name = "max_circle_members", nullable = false)
-    private Integer maxCircleMembers;
-
     // Collection account ----------------------------------------------------
 
     /**
@@ -273,14 +215,8 @@ public class PlatformSettings {
 
     // Switches --------------------------------------------------------------
 
-    @Column(name = "savings_enabled", nullable = false)
-    private boolean savingsEnabled = true;
-
     @Column(name = "lending_enabled", nullable = false)
     private boolean lendingEnabled = true;
-
-    @Column(name = "thrift_enabled", nullable = false)
-    private boolean thriftEnabled = true;
 
     @Column(name = "maintenance_mode", nullable = false)
     private boolean maintenanceMode = false;
@@ -336,17 +272,6 @@ public class PlatformSettings {
     /** The standard terms, or the group terms for a member of a loan group. */
     public LendingTerms lending(boolean groupMember) {
         return groupMember ? groupLending() : lending();
-    }
-
-    /** The bonus rate a Target plan of {@code months} earns. */
-    public BigDecimal targetRateFor(int months) {
-        if (months >= targetTierLong) {
-            return targetRateLong;
-        }
-        if (months >= targetTierMedium) {
-            return targetRateMedium;
-        }
-        return targetRateShort;
     }
 
     /** The tenures a customer may choose, capped by the maximum. */

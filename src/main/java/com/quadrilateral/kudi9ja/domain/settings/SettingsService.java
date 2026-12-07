@@ -20,8 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
  * diffs it against the version it replaces, writes a <b>new</b> version, and
  * records the diff in the audit log. The change takes effect immediately for
  * everything priced from now on, and touches nothing already running: every
- * loan carries the rate it was priced at and every savings plan carries its own
- * interest.
+ * loan carries the rate it was priced at.
  */
 @Service
 public class SettingsService {
@@ -123,21 +122,9 @@ public class SettingsService {
         }
     }
 
-    public void requireSavingsEnabled() {
-        if (!currentReadOnly().isSavingsEnabled()) {
-            throw new ApiException(ErrorCode.FEATURE_DISABLED, "Savings is not accepting new plans right now.");
-        }
-    }
-
     public void requireLendingEnabled() {
         if (!currentReadOnly().isLendingEnabled()) {
             throw new ApiException(ErrorCode.FEATURE_DISABLED, "Lending is not open right now.");
-        }
-    }
-
-    public void requireThriftEnabled() {
-        if (!currentReadOnly().isThriftEnabled()) {
-            throw new ApiException(ErrorCode.FEATURE_DISABLED, "Thrift circles are not open right now.");
         }
     }
 
@@ -147,7 +134,7 @@ public class SettingsService {
                 AuditCategory.SETTINGS,
                 "Settings seeded",
                 "Version 1 written from the shipped defaults: "
-                        + "17% savings, 12.5%–134% lending across 1–24 months, "
+                        + "12.5%–134% lending across 1–24 months, "
                         + "₦5,000 flat management fee to ₦250,000 then 2%.");
         log.info("Seeded platform settings version 1");
         return first;

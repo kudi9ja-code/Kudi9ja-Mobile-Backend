@@ -8,7 +8,7 @@ import java.time.LocalDate;
  * <p>The Flutter client fakes this with a 1.5-second delay that always passes.
  * A real deployment must bind this to a licensed verification provider, and the
  * name and date of birth the provider returns must match what the customer
- * typed — a BVN that belongs to somebody else is exactly what this is for.
+ * typed, a BVN that belongs to somebody else is exactly what this is for.
  */
 public interface IdentityVerifier {
 

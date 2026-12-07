@@ -115,7 +115,7 @@ public final class AuthDtos {
         /**
          * @param signed what the sign-in produced. The admin flag comes from
          *               the database, not from anything the client sent, and
-         *               it is re-checked on every subsequent request — this
+         *               it is re-checked on every subsequent request, this
          *               copy only tells the app whether to draw the panel.
          */
         public static SessionResponse from(com.quadrilateral.kudi9ja.domain.user.AuthService.Signed signed) {

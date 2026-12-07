@@ -11,10 +11,10 @@ import org.springframework.scheduling.concurrent.ConcurrentTaskScheduler;
  * Turns the scheduled jobs on.
  *
  * <p>Gated on a property so a test or a local run can start the application
- * without a maturity sweep firing against a fixture database. It defaults to on
- * — a deployment that forgot to enable its jobs would silently stop maturing
- * plans and collecting auto-saves, and a silent failure of that kind is worse
- * than a noisy one.
+ * without a scheduled job firing against a fixture database. It defaults to on
+ * a deployment that forgot to enable its jobs would silently stop sending
+ * repayment reminders and adding late charges, and a silent failure of that
+ * kind is worse than a noisy one.
  *
  * <p>Every cron in this application is anchored to {@code Africa/Lagos}. The
  * customers are in Nigeria, the promises are made in their day, and a server

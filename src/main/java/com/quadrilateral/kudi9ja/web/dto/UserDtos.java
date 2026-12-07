@@ -28,7 +28,7 @@ public final class UserDtos {
      *
      * @param customerRef what a customer quotes so a payment can be matched. It
      *                    is <b>not an account number</b> and is not payable
-     *                    into — Kudi9ja issues no account numbers.
+     *                    into, Kudi9ja issues no account numbers.
      */
     public record ProfileResponse(
             UUID id,
@@ -66,7 +66,7 @@ public final class UserDtos {
          *                  app draws the panel entrance the moment it signs in,
          *                  and a flag on its own left it labelling an owner
          *                  "Viewer" until they had opened the panel once and
-         *                  come back. Hiding a control is all it is used for —
+         *                  come back. Hiding a control is all it is used for,
          *                  the role is re-read from the database and enforced
          *                  again on every admin request.
          */
@@ -163,14 +163,9 @@ public final class UserDtos {
     /** The figures the dashboard leads with, all computed here. */
     public record DashboardResponse(
             java.math.BigDecimal balance,
-            java.math.BigDecimal totalSaved,
             java.math.BigDecimal totalOwed,
             java.math.BigDecimal netWorth,
-            java.math.BigDecimal totalInterestEarned,
-            java.math.BigDecimal thriftCommitted,
-            int activePlans,
             int activeLoans,
-            int activeCircles,
             long unreadNotifications,
             boolean hideBalance,
             NextRepayment nextRepayment) {

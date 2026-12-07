@@ -26,7 +26,7 @@ import org.springframework.core.type.filter.AnnotationTypeFilter;
  *
  * <p>The output is a <b>starting point</b>, never the migration itself. What
  * Hibernate generates has no meaningful ordering, no comments, and none of the
- * partial indexes or constraints a money schema wants — those are added by
+ * partial indexes or constraints a money schema wants, those are added by
  * hand, and Flyway owns the file from then on.
  *
  * <p>Run it directly: {@code SchemaExporter.main}.

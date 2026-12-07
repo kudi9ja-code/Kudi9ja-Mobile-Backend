@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
  * What the customer has been told.
  *
  * <p>Every entry here was written by the server as something actually happened
- * — a plan matured, an auto-save was skipped for a short balance, a pay-in was
+ * a plan matured, an auto-save was skipped for a short balance, a pay-in was
  * confirmed, a payout account changed. There is no endpoint for creating one,
  * because nothing outside this system has standing to tell a customer that
  * something happened to their money.
@@ -92,8 +92,8 @@ public class NotificationController {
      * Registers this phone for push.
      *
      * <p>Called on every sign-in rather than once at install. A Firebase token
-     * rotates on its own — after a reinstall, a restore to a new handset, and
-     * sometimes for no visible reason — so registering once would quietly stop
+     * rotates on its own, after a reinstall, a restore to a new handset, and
+     * sometimes for no visible reason, so registering once would quietly stop
      * working and nobody would know until a customer said they had stopped
      * getting notifications.
      */
@@ -141,7 +141,7 @@ public class NotificationController {
      *
      * <p>Security alerts and money movements come back marked non-optional
      * rather than being hidden, so the settings screen can show them switched
-     * on and explain why they cannot be changed — which is more honest than a
+     * on and explain why they cannot be changed, which is more honest than a
      * list that quietly omits them.
      */
     @GetMapping("/preferences")
@@ -174,7 +174,7 @@ public class NotificationController {
 
     /**
      * @param token the Firebase registration token. Not a credential and grants
-     *              nothing — it identifies an app installation, not a person.
+     *              nothing, it identifies an app installation, not a person.
      */
     public record RegisterDeviceRequest(
             @NotBlank(message = "A device token is needed.")

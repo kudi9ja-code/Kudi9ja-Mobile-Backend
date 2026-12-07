@@ -16,7 +16,7 @@ import org.thymeleaf.context.Context;
  *
  * <p>This test exists because they did not. {@code SmtpMailer} asked Thymeleaf
  * for {@code email/otp.html}, the file had never been written, and the failure
- * was caught and logged — so sign-up stalled at step two with no code ever
+ * was caught and logged, so sign-up stalled at step two with no code ever
  * arriving and nothing obviously broken. A missing template is invisible until
  * a customer is waiting on it.
  */
@@ -57,7 +57,7 @@ class EmailTemplateTest {
 
     /**
      * The company, not the product. Every contract, receipt and message names
-     * Quadrilateral Technologies Limited — and in an email the footer is also
+     * Quadrilateral Technologies Limited, and in an email the footer is also
      * how a customer tells a real one from a convincing forgery.
      */
     @Test

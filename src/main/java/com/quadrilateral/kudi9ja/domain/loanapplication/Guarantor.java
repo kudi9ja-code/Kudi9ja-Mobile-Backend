@@ -12,7 +12,7 @@ import lombok.Setter;
  * <p>One is required on every application. They are not customers: no account
  * is opened for them, nothing is checked against an institution, and their BVN
  * is <b>recorded, not verified</b>. Verifying a BVN means asking the issuer
- * about a person, and we have that person's consent for their own number only —
+ * about a person, and we have that person's consent for their own number only,
  * the borrower's word that a guarantor agreed is not consent from the
  * guarantor. What the number is for is identification if this loan ever has to
  * be pursued, and an admin reading the application can see whether it is even
@@ -43,8 +43,8 @@ public class Guarantor {
      *
      * <p>A street address in Nigeria is often not enough on its own: numbering
      * is irregular and streets share names across a city. State and local
-     * government narrow it to a place; a landmark — the church, the filling
-     * station, the junction — is how anybody actually finds it. If this loan
+     * government narrow it to a place; a landmark, the church, the filling
+     * station, the junction, is how anybody actually finds it. If this loan
      * has to be pursued, these three are what a visit is planned from.
      */
     @Column(name = "state", nullable = false, length = 60)

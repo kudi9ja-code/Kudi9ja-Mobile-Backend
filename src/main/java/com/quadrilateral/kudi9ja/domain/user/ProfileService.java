@@ -17,9 +17,6 @@ import com.quadrilateral.kudi9ja.domain.loan.LoanRepository;
 import com.quadrilateral.kudi9ja.domain.loan.LoanStatus;
 import com.quadrilateral.kudi9ja.domain.notification.NotificationService;
 import com.quadrilateral.kudi9ja.domain.notification.NotifyKind;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsPlanRepository;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsStatus;
-import com.quadrilateral.kudi9ja.domain.thrift.ThriftService;
 import com.quadrilateral.kudi9ja.domain.wallet.LedgerService;
 import com.quadrilateral.kudi9ja.domain.wallet.WalletTransactionRepository;
 import com.quadrilateral.kudi9ja.security.crypto.SecretHasher;
@@ -39,11 +36,11 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>The line between the two is drawn by where a fact came from. Name, date of
  * birth, BVN and NIN were checked against the issuing institutions, so they are
- * not editable here — letting a customer retype them afterwards would undo the
+ * not editable here, letting a customer retype them afterwards would undo the
  * verification, and they change through support with evidence instead. The
  * payout account is where money leaves, so it has its own path behind a
  * one-time code, the transaction PIN, and a fresh name enquiry. Everything
- * else — phone, address, theme — is a preference, and changes freely.
+ * else, phone, address, theme, is a preference, and changes freely.
  */
 @Service
 public class ProfileService {
@@ -52,9 +49,7 @@ public class ProfileService {
     private final AdminUserRepository admins;
     private final LedgerService ledger;
     private final WalletTransactionRepository transactions;
-    private final SavingsPlanRepository plans;
     private final LoanRepository loans;
-    private final ThriftService thrift;
     private final NotificationService notifications;
     private final OtpService otps;
     private final KycService kyc;
@@ -66,9 +61,7 @@ public class ProfileService {
             AdminUserRepository admins,
             LedgerService ledger,
             WalletTransactionRepository transactions,
-            SavingsPlanRepository plans,
             LoanRepository loans,
-            ThriftService thrift,
             NotificationService notifications,
             OtpService otps,
             KycService kyc,
@@ -78,9 +71,7 @@ public class ProfileService {
         this.admins = admins;
         this.ledger = ledger;
         this.transactions = transactions;
-        this.plans = plans;
         this.loans = loans;
-        this.thrift = thrift;
         this.notifications = notifications;
         this.otps = otps;
         this.kyc = kyc;
@@ -126,7 +117,7 @@ public class ProfileService {
      *
      * <p>Each field is optional: the client sends only what changed, and a null
      * leaves the stored value alone. The theme is here because it belongs on
-     * the account rather than the device — the choice should follow the
+     * the account rather than the device, the choice should follow the
      * customer when they change phones.
      */
     @Transactional
@@ -270,22 +261,16 @@ public class ProfileService {
         User user = require(userId);
 
         BigDecimal balance = ledger.balanceOf(userId);
-        BigDecimal totalSaved = Money.of(plans.totalSaved(userId));
         BigDecimal totalOwed = openLoans(userId).stream()
                 .map(Loan::outstanding)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new UserDtos.DashboardResponse(
                 balance,
-                totalSaved,
                 Money.of(totalOwed),
-                // What the customer would have if everything settled today. A
-                // locked plan is still theirs; an open loan is still owed.
-                Money.of(balance.add(totalSaved).subtract(totalOwed)),
-                Money.of(transactions.totalInterestEarned(userId)),
-                thrift.committed(userId),
-                plans.findByUserIdAndStatusInOrderByMaturityDateAsc(userId, List.of(SavingsStatus.ACTIVE)).size(),
+                // What the customer would have if everything settled today: an
+                // open loan is still owed.
+                Money.of(balance.subtract(totalOwed)),
                 (int) openLoans(userId).size(),
-                (int) thrift.activeCircleCount(userId),
                 notifications.unreadCount(userId),
                 user.isHideBalance(),
                 nextRepayment(userId).orElse(null));

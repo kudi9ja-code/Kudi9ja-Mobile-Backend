@@ -106,7 +106,7 @@ public class PayInService {
      * The reference currently on the customer's screen.
      *
      * <p><b>Idempotent.</b> Opening the pay-in screen three times returns the
-     * same reference three times — a customer who looked at the screen has not
+     * same reference three times, a customer who looked at the screen has not
      * made three payments, and three references on their record would be three
      * things for an admin to rule out.
      *
@@ -164,7 +164,7 @@ public class PayInService {
      * Retried until unique.
      *
      * <p>The suffix is four characters from a 32-character alphabet, so a
-     * collision is rare — but "rare" is not "impossible", and two claims
+     * collision is rare, but "rare" is not "impossible", and two claims
      * sharing a reference is exactly the confusion the reference exists to
      * prevent.
      */
@@ -190,7 +190,7 @@ public class PayInService {
                 s.getMinDepositAmount(),
                 freshlyMinted
                         ? "Copied. Paste it as the narration on your transfer. This is a new "
-                                + "reference for your next payment — the one you just copied is "
+                                + "reference for your next payment, the one you just copied is "
                                 + "saved against your account."
                         : "Quote " + reference + " as the narration on your transfer, then come "
                                 + "back and tell us you have paid, with a screenshot of the "
@@ -220,7 +220,7 @@ public class PayInService {
             // Claims already waiting are still reviewed; no new ones are taken.
             throw new ApiException(
                     ErrorCode.FEATURE_DISABLED,
-                    "Pay in through Paystack instead — by card, bank transfer or USSD. It is credited the "
+                    "Pay in through Paystack instead, by card, bank transfer or USSD. It is credited the "
                             + "moment it is confirmed, with no receipt to upload.");
         }
         PlatformSettings s = settings.currentReadOnly();
@@ -433,7 +433,7 @@ public class PayInService {
                 NotifyKind.GENERAL,
                 "Payment not confirmed",
                 "We could not confirm your " + Money.naira(claim.getAmount()) + " payment. Reason: "
-                        + reason.trim() + " Nothing was taken from you — contact "
+                        + reason.trim() + " Nothing was taken from you, contact "
                         + properties.company().supportEmail() + " if you think this is wrong.",
                 claim.getAmount());
 

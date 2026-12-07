@@ -100,7 +100,7 @@ class LoanImportTest {
                 Map.entry("amountRepaid", 22400)));
 
         // A real customer from the start: an account, a customer number, the
-        // loan on it — not yet activated.
+        // loan on it, not yet activated.
         assertThat(entered.get("claimed").asBoolean()).isTrue();
         String accountId = entered.get("customerId").asText();
         assertThat(entered.get("bvnLast4").asText()).endsWith(bvn.substring(7)).doesNotContain(bvn);
@@ -119,7 +119,7 @@ class LoanImportTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_ACTIVATED"));
 
-        // The customer signs up the ordinary way, with that BVN — and gets
+        // The customer signs up the ordinary way, with that BVN, and gets
         // that same account: same id, same customer number.
         SignUpFlow.Session customer = flow.signUp(email, bvn);
         assertThat(customer.userId().toString()).isEqualTo(accountId);
@@ -328,7 +328,6 @@ class LoanImportTest {
 
         JsonNode bookBefore = getJson("/api/v1/admin/overview", admin).get("book");
         BigDecimal before = bookBefore.get("totalInterestCharged").decimalValue();
-        BigDecimal paidOutBefore = bookBefore.get("totalInterestPaid").decimalValue();
         BigDecimal feesBefore = bookBefore.get("totalFeesCharged").decimalValue();
 
         // 500,000 at 20% is 100,000 of interest on a running loan.
@@ -356,11 +355,6 @@ class LoanImportTest {
         // Interest above is 100,000 with no fee in it.
         assertThat(book.get("totalFeesCharged").decimalValue())
                 .isEqualByComparingTo(feesBefore.add(new BigDecimal("9500.00")));
-
-        // Interest paid out is the savers' side. Lending does not touch it: the
-        // two figures are opposite sides of the rate card, not one number.
-        assertThat(book.get("totalInterestPaid").decimalValue())
-                .isEqualByComparingTo(paidOutBefore);
     }
 
     @Test
@@ -415,7 +409,7 @@ class LoanImportTest {
         Instant out = Instant.now().truncatedTo(ChronoUnit.DAYS).plus(12, ChronoUnit.HOURS).minus(150, ChronoUnit.DAYS);
 
         // ₦100,000 at 10% over two months is ₦110,000; ₦60,000 came back, so
-        // ₦50,000 is overdue — not the ₦40,000 left of the loan alone.
+        // ₦50,000 is overdue, not the ₦40,000 left of the loan alone.
         importLoan(admin, Map.of(
                 "bvn", SignUpFlow.nextIdentityNumber(32),
                 "fullName", "Kunle Bayo Adeyemi",
@@ -525,7 +519,7 @@ class LoanImportTest {
         assertThat(history.get("page").get("items")).hasSize(4);
         assertThat(history.get("summary").get("total").decimalValue()).isEqualByComparingTo("187000");
 
-        // A repayment typed wrong comes off again — but not one that would
+        // A repayment typed wrong comes off again, but not one that would
         // reopen a closed loan while another is running.
         JsonNode records = getJson("/api/v1/admin/customers/" + customerId + "/loan-records", admin);
         String onFirst = null;

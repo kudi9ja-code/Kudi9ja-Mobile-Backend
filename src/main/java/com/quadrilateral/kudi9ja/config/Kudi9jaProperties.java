@@ -91,7 +91,7 @@ public record Kudi9jaProperties(
      *
      * <p>Used only as a place to keep bytes. Receipts are uploaded with
      * {@code type=authenticated}, which means neither the original nor any
-     * derived version of it has a public URL — the only way to a receipt is
+     * derived version of it has a public URL, the only way to a receipt is
      * still the admin endpoint, which checks the signature, checks that the
      * caller holds panel access right now, and writes an audit entry.
      *
@@ -110,7 +110,7 @@ public record Kudi9jaProperties(
     /**
      * How email leaves the building.
      *
-     * @param provider {@code resend}, {@code smtp}, or {@code none} — which
+     * @param provider {@code resend}, {@code smtp}, or {@code none}, which
      *                 logs the message instead of sending it. A deployment
      *                 without email still runs; sign-up simply cannot complete,
      *                 because the one-time code never arrives.
@@ -129,7 +129,7 @@ public record Kudi9jaProperties(
      * How many requests one address may make before it is told to wait.
      *
      * <p>Two tiers. The <b>auth</b> tier covers signing up, signing in, codes
-     * and password resets — the endpoints that need no token, and so the ones
+     * and password resets, the endpoints that need no token, and so the ones
      * a script can hammer across a million different emails while the
      * per-account lockout stands by, unable to help. The <b>general</b> tier
      * is a wider backstop over everything, so a signed-in customer's own
@@ -138,7 +138,7 @@ public record Kudi9jaProperties(
      * @param trustedProxyHops how many proxies stand between the internet and
      *                         this process. The client's address is read that
      *                         many entries from the <i>right</i> of
-     *                         {@code X-Forwarded-For} — the left is whatever
+     *                         {@code X-Forwarded-For}, the left is whatever
      *                         the client chose to write there.
      */
     public record RateLimit(

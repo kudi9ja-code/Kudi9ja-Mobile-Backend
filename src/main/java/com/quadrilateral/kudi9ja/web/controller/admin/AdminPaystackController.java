@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** Every payment taken through Paystack, for the panel's money-in view. Read-only: Paystack decides. */
 @RestController
 @RequestMapping("/api/v1/admin/payins/paystack")
-@Tag(name = "Admin — money in", description = "Payments taken through Paystack")
+@Tag(name = "Admin, money in", description = "Payments taken through Paystack")
 public class AdminPaystackController {
 
     private final PaystackPaymentService paystack;

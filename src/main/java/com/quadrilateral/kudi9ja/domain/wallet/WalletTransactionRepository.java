@@ -32,7 +32,7 @@ public interface WalletTransactionRepository extends JpaRepository<WalletTransac
 
     /**
      * What a customer has already transferred today, for the daily limit.
-     * Reversed rows do not count against it — the money came back.
+     * Reversed rows do not count against it, the money came back.
      */
     @Query("""
             select coalesce(sum(t.amount), 0)
@@ -57,24 +57,12 @@ public interface WalletTransactionRepository extends JpaRepository<WalletTransac
     @Query("""
             select coalesce(sum(case when t.kind in (
                         com.quadrilateral.kudi9ja.domain.wallet.TxKind.DEPOSIT,
-                        com.quadrilateral.kudi9ja.domain.wallet.TxKind.INTEREST_PAYOUT,
-                        com.quadrilateral.kudi9ja.domain.wallet.TxKind.SAVINGS_RELEASE,
                         com.quadrilateral.kudi9ja.domain.wallet.TxKind.LOAN_DISBURSEMENT)
                     then t.amount else -t.amount end), 0)
               from WalletTransaction t
              where t.walletId = :walletId
             """)
     BigDecimal replayBalance(@Param("walletId") UUID walletId);
-
-    /** Every naira of interest and bonus this customer has ever been paid. */
-    @Query("""
-            select coalesce(sum(t.amount), 0)
-              from WalletTransaction t
-             where t.userId = :userId
-               and t.kind = com.quadrilateral.kudi9ja.domain.wallet.TxKind.INTEREST_PAYOUT
-               and t.status <> com.quadrilateral.kudi9ja.domain.wallet.TxStatus.REVERSED
-            """)
-    BigDecimal totalInterestEarned(@Param("userId") UUID userId);
 
     /** Everything confirmed into the wallet from a bank transfer. */
     @Query("""

@@ -18,7 +18,7 @@ import lombok.Setter;
  *
  * <p>A customer may hold several. Somebody with a phone and a tablet expects
  * both to buzz, and somebody who has just replaced a handset expects the old
- * one to stop — so a token is registered per device and dropped when it stops
+ * one to stop, so a token is registered per device and dropped when it stops
  * working, rather than one token being kept per account.
  *
  * <p>The token is issued by Firebase and belongs to the app installation, not

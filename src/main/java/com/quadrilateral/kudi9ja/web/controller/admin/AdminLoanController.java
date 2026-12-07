@@ -30,12 +30,12 @@ import org.springframework.web.multipart.MultipartFile;
  *
  * <p>Neither of them moves money. Repayment is the borrower's action, from
  * their wallet or by a bank transfer claimed as a loan repayment. What is here
- * is asking, and giving up on asking — and, for money that came back outside
+ * is asking, and giving up on asking, and, for money that came back outside
  * the app, recording that it did, with the documents that go with the loan.
  *
  * <p>Both are governed by written commitments rather than by operational
  * preference. A reminder is refused outside <b>8am–8pm Lagos time</b> and is
- * logged, because the Privacy Policy commits to both — and it goes to the
+ * logged, because the Privacy Policy commits to both, and it goes to the
  * borrower's own notification feed and nowhere else, because the same document
  * promises we never contact their phone contacts, their family or their
  * employer. A write-off closes a loan without payment and carries a mandatory
@@ -47,7 +47,7 @@ import org.springframework.web.multipart.MultipartFile;
  */
 @RestController
 @RequestMapping("/api/v1/admin/loans")
-@Tag(name = "Admin — lending", description = "The loan book, reminders and write-offs")
+@Tag(name = "Admin, lending", description = "The loan book, reminders and write-offs")
 public class AdminLoanController {
 
     private final AdminLoanService adminLoans;
@@ -106,7 +106,7 @@ public class AdminLoanController {
     }
 
     /**
-     * Records a repayment that arrived outside the app — cash, or a transfer
+     * Records a repayment that arrived outside the app, cash, or a transfer
      * straight to the company account. It is applied to the loan as any
      * repayment is, but never touches the wallet: the money did not pass
      * through it. The borrower is notified, and the admin's name is on the

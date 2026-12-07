@@ -273,10 +273,10 @@ public class Loan {
     /**
      * The full schedule, derived from what has actually been repaid.
      *
-     * <p>Equal instalments, the nth due n calendar months — or, on a weekly
-     * loan, n weeks — after disbursement.
+     * <p>Equal instalments, the nth due n calendar months, or, on a weekly
+     * loan, n weeks, after disbursement.
      * Each instalment's status comes from pouring what has been repaid into
-     * them oldest-first — which is why a schedule is derived rather than
+     * them oldest-first, which is why a schedule is derived rather than
      * stored: it can never disagree with the ledger. Money clears the
      * instalments already due first, then the late charges, and only then
      * the instalments still to come.

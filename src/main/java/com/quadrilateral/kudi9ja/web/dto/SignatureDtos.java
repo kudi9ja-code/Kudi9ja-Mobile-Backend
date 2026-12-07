@@ -11,8 +11,8 @@ public final class SignatureDtos {
     }
 
     /**
-     * @param image a PNG data URL — on the customer's own view, so they have their copy
-     * @param url   a signed, expiring link — on the admin's view, opened through the
+     * @param image a PNG data URL, on the customer's own view, so they have their copy
+     * @param url   a signed, expiring link, on the admin's view, opened through the
      *              receipts endpoint that writes every view to the audit log
      */
     public record SignatureRecord(

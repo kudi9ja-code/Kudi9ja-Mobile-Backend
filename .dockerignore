@@ -1,4 +1,4 @@
-# Build output — the image builds its own.
+# Build output, the image builds its own.
 target/
 
 # Runtime data. Receipts are private customer documents; they belong in object

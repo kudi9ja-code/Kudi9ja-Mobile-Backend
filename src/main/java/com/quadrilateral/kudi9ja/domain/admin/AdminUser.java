@@ -19,7 +19,7 @@ import lombok.Setter;
  * <p>Granting access creates <b>no account and no password</b>. It means: when
  * somebody signs in with that email, the panel appears. Membership is keyed on
  * the email address and nothing else, and access may only be granted to an
- * email that already belongs to an account — so an owner cannot grant the panel
+ * email that already belongs to an account, so an owner cannot grant the panel
  * to an address nobody holds by mistyping it.
  *
  * <p>The name and phone are copied off that account for the team list to show.

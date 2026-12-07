@@ -113,7 +113,7 @@ public final class PayInDtos {
      *
      * <p>This is what a bank narration is compared against. An admin looking at
      * a receipt that says {@code K9-A1B2C3-7F4K} can see we issued exactly that,
-     * to this customer, at this time — and a narration matching nothing we ever
+     * to this customer, at this time, and a narration matching nothing we ever
      * issued is itself worth noticing.
      */
     public record IssuedReferenceResponse(
@@ -137,7 +137,7 @@ public final class PayInDtos {
      *
      * <p>Named for the claim rather than just "review" because {@code SignupDtos}
      * has a {@code ReviewRequest} of its own, for accepting the agreements. Two
-     * records with one name collide in the OpenAPI document — only one survives,
+     * records with one name collide in the OpenAPI document, only one survives,
      * and every endpoint taking the other is then documented with the wrong
      * shape. Anyone generating a client from that spec builds something that
      * cannot work, and finds out at runtime.

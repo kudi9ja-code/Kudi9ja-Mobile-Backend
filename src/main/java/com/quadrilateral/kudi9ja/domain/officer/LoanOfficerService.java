@@ -34,8 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>The rule is at least one, as many as needed, and one lead. Nobody is ever
  * left without an officer by this class: removing the last one is refused,
  * an officer leaving the team is refused while a borrower depends on them
- * alone, and anywhere a loan comes into being without one — a paper loan
- * entered, an application approved — the admin who did it becomes the lead.
+ * alone, and anywhere a loan comes into being without one, a paper loan
+ * entered, an application approved, the admin who did it becomes the lead.
  *
  * <p>A paper loan's borrower may not have an account yet. Their officers sit on
  * the paper loan's file, and move to the account when the loan attaches to it.
@@ -235,7 +235,7 @@ public class LoanOfficerService {
     }
 
     /**
-     * Puts one officer on one borrower, for the rest of lending — a group
+     * Puts one officer on one borrower, for the rest of lending, a group
      * handing its borrowers to its officer. Permission was checked by the
      * caller. Exactly one of {@code userId} and {@code importedLoanId}.
      */

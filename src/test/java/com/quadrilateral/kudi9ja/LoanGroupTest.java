@@ -74,7 +74,7 @@ class LoanGroupTest {
         String otherEmail = SignUpFlow.freshEmail("othersupport");
         SignUpFlow.Session officer = flow.signUp(officerEmail);
         SignUpFlow.Session other = flow.signUp(otherEmail);
-        // Any panel member can run a group — even a read-only viewer.
+        // Any panel member can run a group, even a read-only viewer.
         send(owner, post("/api/v1/admin/team"), Map.of("email", officerEmail, "role", "VIEWER"), 201);
         send(owner, post("/api/v1/admin/team"), Map.of("email", otherEmail, "role", "SUPPORT"), 201);
         officer = flow.signIn(officerEmail);

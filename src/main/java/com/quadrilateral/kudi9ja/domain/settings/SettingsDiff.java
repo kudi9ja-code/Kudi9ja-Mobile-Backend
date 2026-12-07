@@ -10,7 +10,7 @@ import java.util.TreeSet;
  * What moved between two versions of the settings document, in words.
  *
  * <p>The audit log records the result, so a rate change reads as
- * {@code "Savings annual rate: 17% → 15%"} rather than as a diff of two blobs.
+ * {@code "Maximum loan: ₦5,000,000 → ₦3,000,000"} rather than as a diff of two blobs.
  * A person reviewing the log a year later has to be able to see what was
  * decided without reconstructing it.
  */
@@ -21,21 +21,6 @@ public final class SettingsDiff {
 
     public static List<String> between(PlatformSettings before, PlatformSettings after) {
         List<String> changes = new ArrayList<>();
-
-        // Savings ------------------------------------------------------------
-        pct(changes, "Savings annual rate", before.getSavingsAnnualRate(), after.getSavingsAnnualRate());
-        num(changes, "Minimum lock", before.getMinLockDays(), after.getMinLockDays(), " days");
-        num(changes, "Maximum lock", before.getMaxLockDays(), after.getMaxLockDays(), " days");
-        num(changes, "Days per year", before.getDaysPerYear(), after.getDaysPerYear(), "");
-        money(changes, "Minimum savings amount", before.getMinSavingsAmount(), after.getMinSavingsAmount());
-        money(changes, "Maximum savings amount", before.getMaxSavingsAmount(), after.getMaxSavingsAmount());
-        pct(changes, "Target bonus (short)", before.getTargetRateShort(), after.getTargetRateShort());
-        pct(changes, "Target bonus (medium)", before.getTargetRateMedium(), after.getTargetRateMedium());
-        pct(changes, "Target bonus (long)", before.getTargetRateLong(), after.getTargetRateLong());
-        num(changes, "Medium target tier starts", before.getTargetTierMedium(), after.getTargetTierMedium(), " months");
-        num(changes, "Long target tier starts", before.getTargetTierLong(), after.getTargetTierLong(), " months");
-        num(changes, "Minimum target term", before.getMinTargetMonths(), after.getMinTargetMonths(), " months");
-        num(changes, "Days per savings month", before.getDaysPerSavingsMonth(), after.getDaysPerSavingsMonth(), "");
 
         // Lending -------------------------------------------------------------
         loanRates(changes, before, after);
@@ -80,12 +65,6 @@ public final class SettingsDiff {
         money(changes, "Minimum pay-in", before.getMinDepositAmount(), after.getMinDepositAmount());
         money(changes, "Minimum withdrawal", before.getMinWithdrawalAmount(), after.getMinWithdrawalAmount());
 
-        // Thrift ---------------------------------------------------------------
-        money(changes, "Minimum circle contribution",
-                before.getMinCircleContribution(), after.getMinCircleContribution());
-        num(changes, "Minimum circle members", before.getMinCircleMembers(), after.getMinCircleMembers(), "");
-        num(changes, "Maximum circle members", before.getMaxCircleMembers(), after.getMaxCircleMembers(), "");
-
         // Collection account ----------------------------------------------------
         text(changes, "Collection account name",
                 before.getCompanyAccountName(), after.getCompanyAccountName());
@@ -94,9 +73,7 @@ public final class SettingsDiff {
         text(changes, "Collection bank", before.getCompanyBank(), after.getCompanyBank());
 
         // Switches ---------------------------------------------------------------
-        flag(changes, "Savings", before.isSavingsEnabled(), after.isSavingsEnabled());
         flag(changes, "Lending", before.isLendingEnabled(), after.isLendingEnabled());
-        flag(changes, "Thrift", before.isThriftEnabled(), after.isThriftEnabled());
         flag(changes, "Maintenance mode", before.isMaintenanceMode(), after.isMaintenanceMode());
 
         return changes;
@@ -181,7 +158,7 @@ public final class SettingsDiff {
         changes.add(label + ": " + (was ? "on" : "off") + " → " + (now ? "on" : "off"));
     }
 
-    /** "17%", "12.5%" — never a rate rounded to "13%". */
+    /** "17%", "12.5%", never a rate rounded to "13%". */
     static String percent(BigDecimal rate) {
         BigDecimal pct = rate.multiply(BigDecimal.valueOf(100)).stripTrailingZeros();
         return pct.toPlainString() + "%";

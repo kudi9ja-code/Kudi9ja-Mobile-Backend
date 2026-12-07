@@ -119,7 +119,7 @@ class RateLimitTest {
     /**
      * The left of X-Forwarded-For is whatever the client typed. An attacker
      * who could rotate it would never be limited, so the address is read from
-     * the end — the entry our own proxy appended.
+     * the end, the entry our own proxy appended.
      */
     @Test
     @DisplayName("a forged address at the front of the header does not dodge it")

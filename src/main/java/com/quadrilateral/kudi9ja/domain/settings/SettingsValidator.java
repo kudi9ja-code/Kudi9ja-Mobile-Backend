@@ -11,8 +11,7 @@ import java.util.Map;
  * What a settings document must satisfy before it may be saved.
  *
  * <p>These are not style checks. A rate table with a hole in it leaves a loan
- * unpriced; a minimum above its maximum makes a product unreachable; a savings
- * rate of zero quietly stops paying customers what the app advertises. The
+ * unpriced; a minimum above its maximum makes a product unreachable. The
  * admin panel is the only way in, so this is the only place that can stop them.
  */
 public final class SettingsValidator {
@@ -22,35 +21,6 @@ public final class SettingsValidator {
 
     public static void validate(PlatformSettings s) {
         Map<String, Object> problems = new LinkedHashMap<>();
-
-        // Savings ------------------------------------------------------------
-        if (!Money.isPositive(s.getSavingsAnnualRate())) {
-            problems.put("savingsAnnualRate", "The savings rate must be above zero.");
-        }
-        if (s.getMinLockDays() >= s.getMaxLockDays()) {
-            problems.put("minLockDays", "The shortest lock must be shorter than the longest.");
-        }
-        if (s.getMinLockDays() < 1) {
-            problems.put("minLockDays", "A lock must run for at least a day.");
-        }
-        if (s.getDaysPerYear() < 360 || s.getDaysPerYear() > 366) {
-            problems.put("daysPerYear", "A year is 360 to 366 days.");
-        }
-        if (Money.gte(s.getMinSavingsAmount(), s.getMaxSavingsAmount())) {
-            problems.put("minSavingsAmount", "The smallest plan must be smaller than the largest.");
-        }
-        if (s.getTargetTierMedium() >= s.getTargetTierLong()) {
-            problems.put("targetTierMedium", "The medium tier must start before the long tier.");
-        }
-        if (s.getMinTargetMonths() < 1) {
-            problems.put("minTargetMonths", "A target plan must run for at least a month.");
-        }
-        if (s.getDaysPerSavingsMonth() < 28 || s.getDaysPerSavingsMonth() > 31) {
-            problems.put("daysPerSavingsMonth", "A savings month is 28 to 31 days.");
-        }
-        requireNonNegativeRate(problems, "targetRateShort", s.getTargetRateShort());
-        requireNonNegativeRate(problems, "targetRateMedium", s.getTargetRateMedium());
-        requireNonNegativeRate(problems, "targetRateLong", s.getTargetRateLong());
 
         // Lending ------------------------------------------------------------
         if (Money.gte(s.getMinLoanAmount(), s.getMaxLoanAmount())) {
@@ -151,17 +121,6 @@ public final class SettingsValidator {
         }
         if (Money.isZeroOrLess(s.getMinWithdrawalAmount())) {
             problems.put("minWithdrawalAmount", "The smallest withdrawal must be above zero.");
-        }
-
-        // Thrift ---------------------------------------------------------------
-        if (s.getMinCircleMembers() < 2) {
-            problems.put("minCircleMembers", "A circle needs at least two people.");
-        }
-        if (s.getMinCircleMembers() >= s.getMaxCircleMembers()) {
-            problems.put("minCircleMembers", "The smallest circle must be smaller than the largest.");
-        }
-        if (Money.isZeroOrLess(s.getMinCircleContribution())) {
-            problems.put("minCircleContribution", "A contribution must be above zero.");
         }
 
         // Collection account ---------------------------------------------------

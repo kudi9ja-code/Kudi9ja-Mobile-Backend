@@ -16,11 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * The one thing an admin may do to a review: remove it, with a reason, on
  * the record. There is no endpoint for editing one or for hiding it from the
- * average — a review is the customer's words or it is gone.
+ * average, a review is the customer's words or it is gone.
  */
 @RestController
 @RequestMapping("/api/v1/admin/reviews")
-@Tag(name = "Admin — reviews", description = "Removing an abusive review, on the record")
+@Tag(name = "Admin, reviews", description = "Removing an abusive review, on the record")
 public class AdminReviewController {
 
     private final ReviewService reviews;

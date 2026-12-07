@@ -20,12 +20,12 @@ public interface AuditRepository extends Repository<AuditEntry, UUID> {
     /**
      * The panel's search over the log. Every filter is optional.
      *
-     * <p>Every parameter that can arrive null is cast. The obvious spelling —
-     * {@code :from is null or a.occurredAt >= :from} — puts the same value in
+     * <p>Every parameter that can arrive null is cast. The obvious spelling,
+     * {@code :from is null or a.occurredAt >= :from}, puts the same value in
      * two places, and Postgres sees two parameters: the second takes its type
      * from the column it is compared against, the first is asked to have a type
      * worked out from nothing at all. It will not, and it refuses the whole
-     * statement with "could not determine data type of parameter $5" — which is
+     * statement with "could not determine data type of parameter $5", which is
      * the bare {@code :from}, and which took the audit log out entirely.
      *
      * <p>{@code :category} and {@code :subjectId} escape it because the driver

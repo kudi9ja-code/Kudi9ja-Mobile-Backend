@@ -20,7 +20,7 @@ public final class PasswordStrength {
     /**
      * The codes that a large share of people choose when left to themselves.
      * A six-digit passcode has a million combinations, but the top few hundred
-     * cover a real fraction of the population — so those are refused outright.
+     * cover a real fraction of the population, so those are refused outright.
      */
     private static final Set<String> BANNED_CODES = Set.of(
             "000000", "111111", "222222", "333333", "444444", "555555",

@@ -30,7 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
  * The loans written on paper before the app existed, entered by hand.
  *
  * <p>Each is entered against the customer's BVN and attaches itself to their
- * account the moment they sign up — or at once, if they already have. An
+ * account the moment they sign up, or at once, if they already have. An
  * unclaimed entry can be removed; a claimed one is a loan on somebody's
  * account and is closed the way any loan is.
  *
@@ -39,7 +39,7 @@ import org.springframework.web.multipart.MultipartFile;
  */
 @RestController
 @RequestMapping("/api/v1/admin/loans/imports")
-@Tag(name = "Admin — lending", description = "The loan book, reminders and write-offs")
+@Tag(name = "Admin, lending", description = "The loan book, reminders and write-offs")
 public class AdminLoanImportController {
 
     private final LoanImportService imports;

@@ -36,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
  * compounding, never growing. The tenure moves it and nothing else does.
  *
  * <p>The management fee is <b>deducted from the disbursement, never added to
- * the debt</b>. Both legs are booked — the loan gross, then the fee — so the
+ * the debt</b>. Both legs are booked, the loan gross, then the fee, so the
  * ledger shows what was lent and what was charged rather than one blended
  * figure.
  *
@@ -175,8 +175,8 @@ public class LoanService {
      * Whether this customer may apply at all, and the range they may ask in.
      *
      * <p>No offer is computed and no score is consulted. Kudi9ja lends on a
-     * person's reading of the application — the bank statement, the business,
-     * the guarantor — and a customer asks for what they need, from the
+     * person's reading of the application, the bank statement, the business,
+     * the guarantor, and a customer asks for what they need, from the
      * smallest loan the company writes to the largest. What refuses here is
      * only what no application could change.
      */
@@ -325,7 +325,7 @@ public class LoanService {
      * <p>Reached only from an approved application: this is the moment the
      * money becomes the customer's, and nothing else in the system may call it.
      *
-     * @param decidedBy the admin who approved it, by name — the loan records
+     * @param decidedBy the admin who approved it, by name, the loan records
      *                  who lent
      */
     @Transactional
@@ -335,8 +335,8 @@ public class LoanService {
     }
 
     /**
-     * As above, priced on {@code agreed} — terms an admin changed and the
-     * customer agreed to — instead of the settings in force. Null prices it on
+     * As above, priced on {@code agreed}, terms an admin changed and the
+     * customer agreed to, instead of the settings in force. Null prices it on
      * the settings.
      */
     @Transactional
@@ -508,7 +508,7 @@ public class LoanService {
 
         if (Money.isPositive(due)) {
             ledger.debit(userId, due, TxKind.LOAN_REPAYMENT,
-                    LedgerService.Entry.of("Early settlement — " + loan.getPurpose() + " loan")
+                    LedgerService.Entry.of("Early settlement, " + loan.getPurpose() + " loan")
                             .related(LedgerService.Related.LOAN, loan.getId()));
         }
 

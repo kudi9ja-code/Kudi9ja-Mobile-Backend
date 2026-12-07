@@ -35,8 +35,8 @@ public final class DataRightsDtos {
      *
      * <ul>
      *   <li><b>No hashes.</b> Not the password, passcode, PIN or security
-     *       answer. A hash is not information about the customer — it is a
-     *       credential — and handing one out turns a stolen session into an
+     *       answer. A hash is not information about the customer, it is a
+     *       credential, and handing one out turns a stolen session into an
      *       offline cracking job.
      *   <li><b>The BVN and NIN are masked</b> to their last four digits, as
      *       everywhere else in this API. The customer supplied them and already
@@ -51,11 +51,9 @@ public final class DataRightsDtos {
             Profile profile,
             WalletExport wallet,
             List<Transaction> transactions,
-            List<SavingsPlan> savingsPlans,
             List<Loan> loans,
             List<PayIn> payIns,
             List<Withdrawal> withdrawals,
-            List<Circle> thriftCircles,
             List<Notice> notifications,
             Review appReview,
             List<Agreement> legalAcceptances,
@@ -87,7 +85,7 @@ public final class DataRightsDtos {
             String lastReported) {
     }
 
-    /** A conversation with the Kudi9ja team — a question or a complaint — and every message in it. */
+    /** A conversation with the Kudi9ja team, a question or a complaint, and every message in it. */
     public record SupportConversationExport(
             String reference,
             String kind,
@@ -204,36 +202,10 @@ public final class DataRightsDtos {
     }
 
     /**
-     * @param annualRate the rate this plan was opened on, which is the rate it
-     *                   keeps. A later change to the rate card never rewrites a
-     *                   running plan, and the export shows the plan's own terms
-     *                   rather than today's.
-     */
-    public record SavingsPlan(
-            UUID id,
-            String title,
-            String type,
-            BigDecimal principal,
-            int lockDays,
-            BigDecimal annualRate,
-            BigDecimal interestPaid,
-            BigDecimal targetAmount,
-            BigDecimal bonusRate,
-            boolean bonusPaid,
-            int contributions,
-            int missedContributions,
-            String status,
-            Instant startDate,
-            Instant maturityDate,
-            Instant closedAt,
-            String closureNote) {
-    }
-
-    /**
      * @param decisionReasons why a loan was declined or reduced. Here because
      *                        the Privacy Policy gives the customer the right
      *                        to demand that a person looks again at a
-     *                        decision — a right they cannot use without
+     *                        decision, a right they cannot use without
      *                        knowing what the decision rested on.
      */
     public record Loan(
@@ -281,30 +253,6 @@ public final class DataRightsDtos {
             Instant requestedAt,
             Instant reviewedAt,
             String note) {
-    }
-
-    /**
-     * A circle this customer is in.
-     *
-     * <p>Only their own contributions are listed. The other members are real
-     * people with their own rights, and one member's subject access request is
-     * not a route to everybody else's payment history — so they appear as a
-     * count rather than as a list.
-     */
-    public record Circle(
-            UUID id,
-            String name,
-            BigDecimal contribution,
-            String frequency,
-            int memberCount,
-            int currentRound,
-            Instant startDate,
-            Instant joinedAt,
-            Instant leftAt,
-            List<CircleContribution> yourContributions) {
-    }
-
-    public record CircleContribution(int round, BigDecimal amount, Instant paidAt) {
     }
 
     public record Notice(
@@ -400,7 +348,6 @@ public final class DataRightsDtos {
             boolean canClose,
             List<String> blockers,
             BigDecimal walletBalance,
-            BigDecimal lockedInSavings,
             BigDecimal outstandingOnLoans,
             String retentionNote) {
     }

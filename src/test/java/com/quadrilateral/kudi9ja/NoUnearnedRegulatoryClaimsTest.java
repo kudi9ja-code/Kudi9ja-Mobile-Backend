@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Kudi9ja asserts no CBN licence, no regulatory compliance and no NDIC
  * cover. The three legal documents shipped with the product <b>deny</b> these
- * things rather than claiming them — the Terms say in as many words that the
- * wallet is not a bank account and is not NDIC-insured — and the onboarding
+ * things rather than claiming them, the Terms say in as many words that the
+ * wallet is not a bank account and is not NDIC-insured, and the onboarding
  * footer names the company and its RC number in place of any such claim.
  *
  * <p>That is a deliberate position, and it is the sort of position that erodes
@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * <p>Taking deposits and paying 17% is deposit-taking, which needs a CBN
  * licence; digital lending needs a state money-lender's licence and FCCPC
  * approval. If those are obtained, changing this test is the deliberate
- * decision that records it — which is exactly why the check is here rather
+ * decision that records it, which is exactly why the check is here rather
  * than in a style guide nobody reads.
  */
 @DisplayName("The application claims no licence it does not hold")
@@ -93,7 +93,7 @@ class NoUnearnedRegulatoryClaimsTest {
 
                         Kudi9ja holds no CBN licence, is not NDIC-insured, and the legal \
                         documents deny both. If that standing has actually been obtained, \
-                        change the documents first and then this test — in that order.""")
+                        change the documents first and then this test, in that order.""")
                 .isEmpty();
     }
 
@@ -137,7 +137,7 @@ class NoUnearnedRegulatoryClaimsTest {
                 for (String claim : FORBIDDEN_CLAIMS) {
                     int at = lower.indexOf(claim);
                     if (at >= 0 && !isDenied(lower, at)) {
-                        found.add(path + ":" + (i + 1) + " — \"" + claim + "\"");
+                        found.add(path + ":" + (i + 1) + ", \"" + claim + "\"");
                     }
                 }
             }

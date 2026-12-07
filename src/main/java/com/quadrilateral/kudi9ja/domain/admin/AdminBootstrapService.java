@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>The client makes the first account on a device the owner. That is a
  * development affordance and is not defensible on a server, where the first
- * account is whoever signs up first — a stranger.
+ * account is whoever signs up first, a stranger.
  *
  * <p>So the owners are <b>named in deployment configuration</b>. When an
  * account is opened with one of those emails, and only then, the owner grant is
@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  * the panel to grant access to anybody else.
  *
  * <p>Each named email is granted independently. There is deliberately no "only
- * if there is no owner yet" rule — that would silently mean the second name in
+ * if there is no owner yet" rule, that would silently mean the second name in
  * the list never receives anything, which is the sort of failure nobody notices
  * until they need it.
  */
@@ -65,7 +65,7 @@ public class AdminBootstrapService implements ApplicationRunner {
      * making it again. Running this at startup closes that.
      *
      * <p>Safe to run on every boot. It grants what is missing and does nothing
-     * else — an owner who was later suspended or demoted through the panel is a
+     * else, an owner who was later suspended or demoted through the panel is a
      * deliberate decision by a person, and a restart must not quietly undo it.
      */
     @Override

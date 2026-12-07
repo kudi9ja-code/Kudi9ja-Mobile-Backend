@@ -36,8 +36,8 @@ import org.springframework.test.web.servlet.MvcResult;
  * Borrowing, now that a person decides it.
  *
  * <p>The property this file exists to hold is the first one: <b>submitting an
- * application moves no money</b>. Everything else — the documents, the
- * guarantor, the reason on a refusal — is in service of a human being able to
+ * application moves no money</b>. Everything else, the documents, the
+ * guarantor, the reason on a refusal, is in service of a human being able to
  * make that decision well, but the decision itself has to be theirs, and a
  * balance that moved before they made it would mean it never was.
  */
@@ -85,13 +85,10 @@ class LoanApplicationTest {
         return flow.signUp(ownerEmail);
     }
 
-    /** A funded, verified customer — the only kind who may apply. */
+    /** A funded, verified customer, the only kind who may apply. */
     private SignUpFlow.Session fundedCustomer(SignUpFlow.Session admin) throws Exception {
         SignUpFlow.Session customer = flow.signUp(SignUpFlow.freshEmail("borrower"));
         fundWallet(customer, admin, "1000000");
-        postJson("/api/v1/savings/plans/fixed", customer, """
-                {"title": "Collateral", "principal": 500000, "days": 365, "pin": "%s"}
-                """.formatted(SignUpFlow.PIN));
         return customer;
     }
 
@@ -113,7 +110,7 @@ class LoanApplicationTest {
             assertThat(application.get("guarantors")).hasSize(1);
             assertThat(balanceOf(customer)).isEqualByComparingTo(before);
 
-            // And no loan exists yet either — not a pending one, not any.
+            // And no loan exists yet either, not a pending one, not any.
             assertThat(getJson("/api/v1/loans", customer)).isEmpty();
         }
 
@@ -422,7 +419,7 @@ class LoanApplicationTest {
             assertThat(balanceOf(customer)).isEqualByComparingTo(before);
 
             // The customer reads the reason on their own application, word for
-            // word — which is what makes it something they can act on.
+            // word, which is what makes it something they can act on.
             JsonNode mine = getJson("/api/v1/loans/applications", customer).get(0);
             assertThat(mine.get("status").asText()).isEqualTo("REJECTED");
             assertThat(mine.get("rejectionReason").asText()).isEqualTo(reason);
@@ -470,7 +467,7 @@ class LoanApplicationTest {
         }
 
         /**
-         * After a refusal the customer is free to apply again — that is the
+         * After a refusal the customer is free to apply again, that is the
          * point of giving them something to fix.
          */
         @Test

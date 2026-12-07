@@ -26,15 +26,14 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>Four things about this endpoint are load-bearing.
  *
  * <p><b>Changes take effect immediately, and never rewrite history.</b> A
- * running plan or loan keeps the terms it was opened on: every loan stores the
- * rate it was priced at and every savings plan stores its own interest, so
- * moving the savings rate tomorrow changes what the next plan earns and nothing
- * about the ones already running. That invariant lives in the entities, not
+ * running loan keeps the terms it was opened on: every loan stores the rate it
+ * was priced at, so moving a rate tomorrow changes what the next loan costs and
+ * nothing about the ones already running. That invariant lives in the entities, not
  * here, which is what makes it hold.
  *
  * <p><b>The whole document is saved as a new version.</b> Settings are never
  * edited in place. Each save writes a numbered version, and every published
- * version stays readable — so the terms a plan was opened under can always be
+ * version stays readable, so the terms a loan was priced under can always be
  * produced, however many times the card has moved since.
  *
  * <p><b>The change is diffed and audited.</b> What goes to the audit log is not
@@ -53,7 +52,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin/settings")
-@Tag(name = "Admin — settings", description = "Rates, limits, fees and feature switches")
+@Tag(name = "Admin, settings", description = "Rates, limits, fees and feature switches")
 public class AdminSettingsController {
 
     private final SettingsService settings;
@@ -121,7 +120,7 @@ public class AdminSettingsController {
      * What the app would see.
      *
      * <p>Here so an admin can check the effect of a change on the customer's
-     * screens without installing the app — the same projection the client
+     * screens without installing the app, the same projection the client
      * reads, from the same document.
      */
     @GetMapping("/preview")
@@ -132,15 +131,12 @@ public class AdminSettingsController {
         return Map.of(
                 "version", current.getVersion(),
                 "loanRates", current.sortedLoanRates(),
-                "savingsAnnualRate", current.getSavingsAnnualRate(),
                 "collectionAccount", Map.of(
                         "bank", current.getCompanyBank(),
                         "accountNumber", current.getCompanyAccountNumber(),
                         "accountName", current.getCompanyAccountName()),
                 "switches", Map.of(
-                        "savings", current.isSavingsEnabled(),
                         "lending", current.isLendingEnabled(),
-                        "thrift", current.isThriftEnabled(),
                         "maintenance", current.isMaintenanceMode()));
     }
 

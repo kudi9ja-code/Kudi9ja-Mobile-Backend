@@ -24,10 +24,10 @@ import org.springframework.stereotype.Service;
  * <p>Three outcomes:
  *
  * <ul>
- *   <li><b>New key</b> — the work runs and its result is recorded.
- *   <li><b>Same key, same request</b> — the recorded result is replayed and
+ *   <li><b>New key</b>, the work runs and its result is recorded.
+ *   <li><b>Same key, same request</b>, the recorded result is replayed and
  *       nothing moves.
- *   <li><b>Same key, different request</b> — refused. Answering with the first
+ *   <li><b>Same key, different request</b>, refused. Answering with the first
  *       result would be worse than doubling, because the caller would believe
  *       something happened that did not.
  * </ul>

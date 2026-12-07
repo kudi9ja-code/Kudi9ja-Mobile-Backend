@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
  * Every password, passcode, PIN and security answer, one way only.
  *
  * <p>The Flutter client hashes with SHA-256 and a pepper compiled into the
- * repository — a fast hash, and a pepper that is now in public git history. A
+ * repository, a fast hash, and a pepper that is now in public git history. A
  * six-digit passcode under a fast hash is a million guesses, which is seconds
  * of work. Neither is acceptable once the hashes live on a server that can be
  * breached, so this replaces both:
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
  *   <li><b>argon2id</b>, memory-hard, with a per-hash random salt, so a stolen
  *       table cannot be brute-forced at any useful rate;
  *   <li>a <b>pepper from secret config</b>, HMAC'd into the value before
- *       hashing, so a database dump alone is not enough — the attacker needs
+ *       hashing, so a database dump alone is not enough, the attacker needs
  *       the application's secrets too;
  *   <li>a <b>constant-time comparison</b>, which argon2's own verify does, so
  *       a timing signal cannot leak a prefix.
@@ -79,7 +79,7 @@ public class SecretHasher {
 
     /**
      * A stable, non-reversible token for a value that has to be <i>looked up</i>
-     * rather than verified — a BVN checked for reuse across accounts, say.
+     * rather than verified, a BVN checked for reuse across accounts, say.
      * Deterministic by necessity, which is why it is never used for a secret
      * anyone could guess from a small space.
      */

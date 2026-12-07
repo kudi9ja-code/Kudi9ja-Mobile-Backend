@@ -1,9 +1,9 @@
-# Kudi9ja — backend
+# Kudi9ja, backend
 
 The server behind the Kudi9ja mobile app.
 
 **Quadrilateral Technologies Limited** (RC 1657731), Lagos, Nigeria. Kudi9ja is
-its product — every contract, receipt and legal document names the company, not
+its product, every contract, receipt and legal document names the company, not
 the product.
 
 Spring Boot 3.3 · Java 21 · PostgreSQL · Flyway
@@ -20,7 +20,7 @@ is wrong.
    leaves the wallet to a bank account the customer already holds, in their own
    name.
 2. **No money enters a wallet without an admin confirming it** against the bank
-   statement. No card, no USSD, no instant credit — bank transfer only, claimed
+   statement. No card, no USSD, no instant credit, bank transfer only, claimed
    in the app with a receipt.
 3. **Every pay-in carries its own unique reference.** Not one per customer: two
    transfers of the same amount on the same day are otherwise indistinguishable
@@ -42,11 +42,11 @@ is wrong.
 11. **Nothing is given away.** No sign-up bonus, no free credit. Every naira in a
     wallet was paid in, earned on a plan, or borrowed.
 12. **The app claims no licence it does not hold.** No "licensed lender", no "CBN
-    compliant", no "NDIC insured" — and a test fails the build if one reappears.
+    compliant", no "NDIC insured", and a test fails the build if one reappears.
 
 ## Running it locally
 
-Java 21 and Maven. No database needed for the `dev` profile — it runs on
+Java 21 and Maven. No database needed for the `dev` profile, it runs on
 in-memory H2 with the schema generated, a mailer that logs instead of sending,
 and a sandbox identity verifier.
 
@@ -56,8 +56,8 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 Then:
 
-- API docs — <http://localhost:8080/swagger-ui.html>
-- Health — <http://localhost:8080/actuator/health>
+- API docs, <http://localhost:8080/swagger-ui.html>
+- Health, <http://localhost:8080/actuator/health>
 
 ```bash
 mvn test          # 99 tests
@@ -71,7 +71,7 @@ number:
 | Ends in | Result |
 |---|---|
 | `0` | not found |
-| `9` | resolves to a *different* person — a name mismatch |
+| `9` | resolves to a *different* person, a name mismatch |
 | anything else | passes |
 
 One-time codes are stored hashed and never logged. Tests read them through
@@ -93,7 +93,7 @@ what that means.
 | `MAIL_ENABLED` | Mail is logged, not sent. |
 | `DATABASE_URL` | Falls back to a local PostgreSQL. |
 
-Product economics — rates, limits, fees, switches — are **not** configuration.
+Product economics, rates, limits, fees, switches, are **not** configuration.
 They live in a versioned platform-settings document, editable from the admin
 panel, diffed and written to the audit log on every change.
 
@@ -117,7 +117,7 @@ domain/        the product, one package per area
   user/          sign-up, auth, profile
   wallet/        the ledger
 finance/       every money formula, in one place
-integration/   bank, email, kyc, push, storage — all behind interfaces
+integration/   bank, email, kyc, push, storage, all behind interfaces
 jobs/          the scheduled sweeps
 security/      tokens, hashing, the auth filter
 web/           controllers and DTOs
@@ -140,7 +140,7 @@ NoUnearnedRegulatoryClaims   fails the build if a licence claim reappears
 ## What is not built yet
 
 - The real identity provider, the Resend mailer and its email templates, and
-  object storage for receipts — all three have interfaces waiting for them
+  object storage for receipts, all three have interfaces waiting for them
 - Human review of a declined loan, and complaints tracking
 - The migration has not been run against a real PostgreSQL
 

@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>This is the <b>only</b> place a wallet is credited from outside. No card,
  * no USSD, no instant credit: an admin matches the claim's reference against
- * the bank statement, looks at the receipt, and confirms — or rejects it with a
+ * the bank statement, looks at the receipt, and confirms, or rejects it with a
  * reason. Until then the claim is pending and the balance has not moved.
  *
  * <p>Confirming a claim whose purpose is a loan repayment credits the wallet
@@ -51,7 +51,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin/payins")
-@Tag(name = "Admin — pay-ins", description = "Confirming bank transfers into wallets")
+@Tag(name = "Admin, pay-ins", description = "Confirming bank transfers into wallets")
 public class AdminPayInController {
 
     private final PayInService payIns;

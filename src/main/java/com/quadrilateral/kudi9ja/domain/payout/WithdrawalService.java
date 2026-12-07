@@ -41,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>The wallet is debited <b>at request, not at approval</b>. That is the
  * whole design: a customer with ₦10,000 who asks to withdraw it should not be
- * able to also lock it into savings while the request sits in a queue. So the
+ * able to also spend it on a repayment while the request sits in a queue. So the
  * money leaves immediately against a pending ledger row, and the review decides
  * only what becomes of that row.
  *
@@ -99,7 +99,7 @@ public class WithdrawalService {
      * Requests a withdrawal, optionally naming where the client believes it is
      * going.
      *
-     * <p>The destination is <b>never taken from the request</b> — it is always
+     * <p>The destination is <b>never taken from the request</b>, it is always
      * the payout account on the customer's own record, resolved and name-matched
      * when it was set, because the Terms promise payouts only to an account in
      * the customer's own name.
@@ -110,7 +110,7 @@ public class WithdrawalService {
      * this check an edited value would be silently ignored, the app would show
      * a confirmation naming the bank the customer typed, and the money would go
      * somewhere else. Being refused with the reason is far better than being
-     * quietly redirected — even when the redirect is to the right place.
+     * quietly redirected, even when the redirect is to the right place.
      */
     @Transactional
     public WalletDtos.WithdrawalResponse request(
@@ -160,7 +160,7 @@ public class WithdrawalService {
                 requested,
                 TxKind.WITHDRAWAL,
                 LedgerService.Entry.of(
-                                "Withdrawal to " + user.getPayoutBank() + " — awaiting approval",
+                                "Withdrawal to " + user.getPayoutBank() + ", awaiting approval",
                                 Masks.accountTail(user.getPayoutAccountNumber()))
                         .related(LedgerService.Related.WITHDRAWAL, null),
                 TxStatus.PENDING);
@@ -185,7 +185,7 @@ public class WithdrawalService {
                 "Withdrawal submitted",
                 Money.naira(requested) + " to your " + user.getPayoutBank()
                         + " account is with our team for approval. It has already left your wallet so it "
-                        + "cannot be spent twice — if we decline it, every naira comes straight back. "
+                        + "cannot be spent twice, if we decline it, every naira comes straight back. "
                         + "We aim to review within one working day.",
                 requested);
 
@@ -257,7 +257,7 @@ public class WithdrawalService {
         request.setNote(note);
         withdrawals.save(request);
 
-        // Settles the pending row that debited the wallet at request time —
+        // Settles the pending row that debited the wallet at request time,
         // now if the money has gone, or when Paystack says it has.
         if (paid) {
             ledger.settle(request.getId(), "Withdrawal to " + request.getBank());
@@ -274,7 +274,7 @@ public class WithdrawalService {
         audit.record(
                 actor,
                 AuditCategory.CUSTOMER,
-                paidByHand ? "Withdrawal approved — paid by hand" : "Withdrawal approved",
+                paidByHand ? "Withdrawal approved, paid by hand" : "Withdrawal approved",
                 Money.naira(request.getAmount()) + " to " + request.getBank() + " "
                         + Masks.accountTail(request.getDestinationAccount())
                         + " for " + request.getCustomerName() + " (" + request.getReference() + ")"
@@ -289,8 +289,8 @@ public class WithdrawalService {
     /**
      * Sends an approved withdrawal through Paystack.
      *
-     * <p>Called inside the approval, so a refusal from Paystack — the balance
-     * is short, the account is wrong — leaves the request pending and the
+     * <p>Called inside the approval, so a refusal from Paystack, the balance
+     * is short, the account is wrong, leaves the request pending and the
      * admin sees why. Returns whether the money is already gone; usually it is
      * still processing, and {@link #payoutOutcome} settles or refunds it.
      */
@@ -344,7 +344,7 @@ public class WithdrawalService {
      * nothing.
      *
      * <p>A failure puts every naira back in the wallet. The request stays
-     * approved — it was — and its payout is marked failed, with the reason.
+     * approved, it was, and its payout is marked failed, with the reason.
      */
     @Transactional
     public void payoutOutcome(String transferReference, boolean succeeded, String reason) {
@@ -390,7 +390,7 @@ public class WithdrawalService {
         if (pending) {
             ledger.reverse(
                     request.getId(),
-                    "Withdrawal to " + request.getBank() + " — transfer failed",
+                    "Withdrawal to " + request.getBank() + ", transfer failed",
                     "Refund: bank transfer failed");
         } else {
             // Paid, then returned by the bank: the money is back with us.
@@ -448,7 +448,7 @@ public class WithdrawalService {
 
         ledger.reverse(
                 request.getId(),
-                "Withdrawal to " + request.getBank() + " — declined",
+                "Withdrawal to " + request.getBank() + ", declined",
                 "Refund: withdrawal declined");
 
         notifications.push(
@@ -483,7 +483,7 @@ public class WithdrawalService {
      *
      * <p>The refusal points at the endpoint that can actually change it, which
      * is deliberately a different one behind a code, the PIN and a fresh name
-     * enquiry — the payout account is where money leaves, so it does not move
+     * enquiry, the payout account is where money leaves, so it does not move
      * as a side effect of a withdrawal.
      */
     private void requireDestinationMatches(User user, String bank, String accountNumber) {
@@ -498,7 +498,7 @@ public class WithdrawalService {
 
         throw new ApiException(
                 ErrorCode.VALIDATION_FAILED,
-                "Withdrawals only go to the bank account on your profile — "
+                "Withdrawals only go to the bank account on your profile, "
                         + user.getPayoutBank() + " "
                         + Masks.accountTail(user.getPayoutAccountNumber())
                         + ". To be paid somewhere else, change your payout account first.",

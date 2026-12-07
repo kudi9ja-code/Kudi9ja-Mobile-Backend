@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * Borrowing, end to end, for tests that need a disbursed loan.
  *
  * <p>Getting one used to be a single POST. It is now an application with four
- * files and a guarantor on it, followed by an admin approving — which is a
+ * files and a guarantor on it, followed by an admin approving, which is a
  * great deal to retype in every test that merely wants a loan on the books in
  * order to check something else. So it lives here, and the tests that care
  * about the flow itself drive the endpoints directly instead.
@@ -66,7 +66,7 @@ public final class BorrowFlow {
         return apply(customer, amount, months, purpose, "MONTHLY");
     }
 
-    /** Submits an application repaid {@code frequency} — MONTHLY or WEEKLY. */
+    /** Submits an application repaid {@code frequency}, MONTHLY or WEEKLY. */
     public JsonNode apply(
             SignUpFlow.Session customer,
             String amount,
@@ -103,7 +103,7 @@ public final class BorrowFlow {
         return read(result);
     }
 
-    /** Applies, then has the admin approve — a disbursed loan, as before. */
+    /** Applies, then has the admin approve, a disbursed loan, as before. */
     public JsonNode borrow(
             SignUpFlow.Session customer,
             SignUpFlow.Session admin,

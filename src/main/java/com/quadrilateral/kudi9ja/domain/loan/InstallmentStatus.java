@@ -22,7 +22,7 @@ public enum InstallmentStatus {
      * Whether this row is finished with.
      *
      * <p>Only {@code PAID} is. A part-paid instalment still has money owing on
-     * it, so it is what the customer is asked for next — reminding someone
+     * it, so it is what the customer is asked for next, reminding someone
      * about the instalment after it while one is still short would be wrong.
      */
     public boolean isSettled() {

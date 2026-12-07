@@ -32,7 +32,7 @@ import lombok.Setter;
  * <p><b>No money moves on this row.</b> Borrowing used to be settled by the
  * server the moment it was asked for: affordability computed, the offer
  * checked, and the wallet credited in the same request. That arithmetic still
- * runs, but the arithmetic was never the whole decision — whether the business
+ * runs, but the arithmetic was never the whole decision, whether the business
  * exists, whether the statement shows what the applicant says it shows, whether
  * the person named will really stand behind it. Those are questions for a
  * person, so the application waits until one has answered them.
@@ -44,12 +44,12 @@ import lombok.Setter;
  *       through the applicant's hands, as against what they report.
  *   <li><b>A photograph of the applicant.</b> A selfie or a passport picture,
  *       taken now. The account was opened against a BVN, but a BVN is a
- *       number and a loan is money handed to a person — this is the face the
+ *       number and a loan is money handed to a person, this is the face the
  *       admin is lending to, and the face a guarantor will be asked about.
  *   <li><b>Three photographs of the business.</b> Cheap to ask for, hard to
  *       fake convincingly, and the quickest way to tell a going concern from a
  *       description of one.
- *   <li><b>A guarantor.</b> Recorded in full, verified nowhere — see
+ *   <li><b>A guarantor.</b> Recorded in full, verified nowhere, see
  *       {@link Guarantor}.
  * </ul>
  *
@@ -59,7 +59,7 @@ import lombok.Setter;
  *
  * <p>The documents are kept after a decision, approval or refusal alike. They
  * are the evidence the decision was made on, and a lender that cannot say why
- * it lent — or why it did not — has no answer for a regulator or for the
+ * it lent, or why it did not, has no answer for a regulator or for the
  * customer.
  */
 @Entity
@@ -114,7 +114,7 @@ public class LoanApplication {
     /**
      * What the applicant says they take in a month.
      *
-     * <p>Their claim, not a finding — the bank statement is what it is checked
+     * <p>Their claim, not a finding, the bank statement is what it is checked
      * against, and the gap between the two is often the most informative thing
      * on the application.
      */
@@ -142,7 +142,7 @@ public class LoanApplication {
      * this an admin held a document they could not read and had to go back
      * to the customer to ask. Null for a file that has no lock.
      *
-     * <p>Served only on the admin's view of the application — the customer
+     * <p>Served only on the admin's view of the application, the customer
      * already knows it, and it is theirs.
      */
     @Column(name = "statement_password", length = 64, updatable = false)
@@ -181,7 +181,7 @@ public class LoanApplication {
      * <p>One today. Still a collection, because a table does not have to be
      * altered when that becomes two.
      *
-     * <p>Eager, and deliberately: an application is never read without them —
+     * <p>Eager, and deliberately: an application is never read without them,
      * they are half of what the admin is deciding on.
      */
     @ElementCollection(fetch = FetchType.EAGER)

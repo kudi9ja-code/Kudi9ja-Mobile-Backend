@@ -109,8 +109,8 @@ class DataRightsTest {
 
             assertThat(about.get("subjectId").asText()).isEqualTo(customer.userId().toString());
             assertThat(about.get("controllerLegalName").asText())
-                    .isEqualTo("Quadrilateral Technologies Limited");
-            assertThat(about.get("controllerRcNumber").asText()).isEqualTo("RC 1657731");
+                    .isEqualTo("Kudi9ja Limited");
+            assertThat(about.get("controllerRcNumber").asText()).isEqualTo("RC 9405885");
             assertThat(about.get("dataProtectionContact").asText()).isEqualTo("privacy@kudi9ja.com");
             assertThat(about.get("regulator").asText()).contains("Nigeria Data Protection Commission");
 
@@ -132,7 +132,6 @@ class DataRightsTest {
             assertThat(export.has("profile")).isTrue();
             assertThat(export.has("wallet")).isTrue();
             assertThat(export.has("transactions")).isTrue();
-            assertThat(export.has("savingsPlans")).isTrue();
             assertThat(export.has("loans")).isTrue();
             assertThat(export.has("legalAcceptances")).isTrue();
         }
@@ -175,27 +174,19 @@ class DataRightsTest {
         }
 
         @Test
-        @DisplayName("includes the ledger, the plans and what an automated decision rested on")
+        @DisplayName("includes the ledger, the loans and what an automated decision rested on")
         void includesTheRecordBehindADecision() throws Exception {
             SignUpFlow.Session customer = flow.signUp(email);
             SignUpFlow.Session admin = owner();
 
             fundWallet(customer, admin, "600000");
-            postJson(customer, "/api/v1/savings/plans/fixed", """
-                    {"title": "Rainy day", "principal": 200000, "days": 365, "pin": "%s"}
-                    """.formatted(SignUpFlow.PIN));
             borrowing.borrow(customer, admin, "100000", 6, "Stock");
 
             JsonNode export = exportFor(customer);
 
             assertThat(export.get("transactions")).isNotEmpty();
             assertThat(export.get("payIns")).hasSize(1);
-            assertThat(export.get("savingsPlans")).hasSize(1);
             assertThat(export.get("loans")).hasSize(1);
-
-            // The plan carries the rate it was opened on, not today's.
-            assertThat(export.get("savingsPlans").get(0).get("annualRate").decimalValue())
-                    .isEqualByComparingTo("0.170000");
 
             // The loan carries the rate it was written at, not today's.
             JsonNode loan = export.get("loans").get(0);
@@ -263,9 +254,6 @@ class DataRightsTest {
             SignUpFlow.Session admin = owner();
 
             fundWallet(customer, admin, "600000");
-            postJson(customer, "/api/v1/savings/plans/fixed", """
-                    {"title": "Collateral", "principal": 300000, "days": 365, "pin": "%s"}
-                    """.formatted(SignUpFlow.PIN));
             borrowing.borrow(customer, admin, "100000", 6, "Stock");
 
             JsonNode eligibility = getJson(customer, "/api/v1/me/closure");
@@ -275,10 +263,6 @@ class DataRightsTest {
             assertThat(eligibility.get("outstandingOnLoans").decimalValue())
                     // ₦145,000 of loan and interest, plus 2% on each of the six repayments.
                     .isEqualByComparingTo("147904.00");
-            // The locked savings are named too, so the customer sees everything
-            // in the way at once rather than one blocker at a time.
-            assertThat(eligibility.get("lockedInSavings").decimalValue())
-                    .isEqualByComparingTo("300000.00");
         }
 
         @Test
@@ -375,7 +359,7 @@ class DataRightsTest {
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + stillUnexpiredToken))
                     .andExpect(status().isUnauthorized());
 
-            // And the password no longer opens anything — it was replaced with
+            // And the password no longer opens anything, it was replaced with
             // a value no password hashes to.
             mvc.perform(post("/api/v1/auth/signin")
                             .contentType(MediaType.APPLICATION_JSON)

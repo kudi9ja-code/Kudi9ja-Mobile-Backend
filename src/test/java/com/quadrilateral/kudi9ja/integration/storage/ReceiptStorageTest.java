@@ -33,7 +33,7 @@ class ReceiptStorageTest {
         /**
          * From Cloudinary's "Generating authentication signatures" page: these
          * three parameters, with the API secret {@code abcd}, produce this
-         * digest. If this test fails, the algorithm has drifted — not the
+         * digest. If this test fails, the algorithm has drifted, not the
          * expectation.
          */
         @Test
@@ -105,7 +105,7 @@ class ReceiptStorageTest {
          * {@code kudi9ja%2Freceipts%2F…}, and disagreed.
          *
          * <p>Decoding the query value once must give the public_id back exactly
-         * — that is what "encoded once" means, and it is the property the live
+         * that is what "encoded once" means, and it is the property the live
          * call depends on.
          */
         @Test
@@ -122,7 +122,7 @@ class ReceiptStorageTest {
 
             assertThat(queryValue(uri, "public_id")).isEqualTo(publicId);
             assertThat(queryValue(uri, "signature")).isEqualTo("sig");
-            // The raw query still carries the escape — decoded once, not zero
+            // The raw query still carries the escape, decoded once, not zero
             // times, is the whole point.
             assertThat(uri.getRawQuery()).contains("%2F").doesNotContain("%252F");
         }
@@ -166,8 +166,8 @@ class ReceiptStorageTest {
         }
 
         /**
-         * Photographs are images to Cloudinary. Everything else — HEIC, a
-         * Word or Excel statement, and a PDF — is kept as a raw object that
+         * Photographs are images to Cloudinary. Everything else, HEIC, a
+         * Word or Excel statement, and a PDF, is kept as a raw object that
          * Cloudinary does not open. A PDF used to be an image, and a
          * password-protected one, which is what banks send, was refused with
          * "Password-protected PDFs are not supported".
@@ -220,7 +220,7 @@ class ReceiptStorageTest {
          * <p>It was built with {@code MultipartBodyBuilder}, which is the
          * obvious choice and belongs to Spring's reactive story: touching it
          * loads {@code org.reactivestreams.Publisher}, which a Web MVC service
-         * does not have. Nothing failed at build time or at startup — the class
+         * does not have. Nothing failed at build time or at startup, the class
          * is only resolved the first time it is used, so the service came up
          * healthy and then threw {@code NoClassDefFoundError} at the first
          * customer to attach a receipt.

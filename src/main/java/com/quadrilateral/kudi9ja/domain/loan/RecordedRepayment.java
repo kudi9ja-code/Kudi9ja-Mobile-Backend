@@ -16,7 +16,7 @@ import lombok.Setter;
  * A repayment that arrived outside the app, entered by an admin.
  *
  * <p>Cash handed over, a transfer straight to the company account without a
- * claim — money that never passed through a wallet, so it never touches the
+ * claim, money that never passed through a wallet, so it never touches the
  * ledger. The loan's amount repaid moves; the row here is the record of why,
  * by whom, and with what reference, so the figure can always be explained.
  */

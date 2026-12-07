@@ -47,7 +47,7 @@ import org.springframework.web.client.RestClientException;
  * <p>Everything is uploaded with {@code type=authenticated}. That is the strict
  * setting: neither the original nor any derived version of it is reachable
  * without a signature, so no receipt has a public URL at any size. It is not
- * the default, and the default would be wrong here — a receipt is a photograph
+ * the default, and the default would be wrong here, a receipt is a photograph
  * of somebody's bank transfer, carrying their name, their account number and
  * often their balance.
  *
@@ -88,7 +88,7 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
      * at all.
      *
      * <p>The upload happens inside the customer's request, before the claim is
-     * saved. Left untimed — which is the default, and what this was — a stalled
+     * saved. Left untimed, which is the default, and what this was, a stalled
      * connection holds the request thread for ever: the phone gives up after a
      * minute and tells the customer their connection failed, while the thread
      * stays parked. Enough of those and the pool is gone and the whole service
@@ -160,7 +160,7 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
         } catch (RestClientException e) {
             // Deliberately not surfacing the provider's message: it can carry
             // the cloud name and the key, and the customer can do nothing with
-            // either. It goes in the log with what was sent — the format, the
+            // either. It goes in the log with what was sent, the format, the
             // resource type and the size are what Cloudinary refuses on.
             log.error("Cloudinary rejected a {} upload of {} bytes as {} for {}",
                     extension, content.length, resourceTypeFor(key), ownerRef, e);
@@ -309,7 +309,7 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
 
     /**
      * Removes an object, and only ever for a receipt whose five-year retention
-     * has run out — the caller is responsible for that, as it is on the local
+     * has run out, the caller is responsible for that, as it is on the local
      * backend.
      */
     @Override
@@ -347,7 +347,7 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
      * that already carries {@code %2F} in a public_id went over the wire as
      * {@code %252F}; Cloudinary decoded it once, signed
      * {@code kudi9ja%2Freceipts%2F…} and refused every receipt with "Invalid
-     * Signature". The signature was right the whole time — the transport
+     * Signature". The signature was right the whole time, the transport
      * encoded it a second time. {@code uri(URI)} is passed through untouched,
      * so handing this back as a URI makes that mistake unavailable rather than
      * merely fixed.
@@ -365,8 +365,8 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
 
     /**
      * @param withFormat whether to name the format. An image has one and is
-     *                   found by it. A raw file has none — Cloudinary keeps
-     *                   the bytes and never works out what they are — so
+     *                   found by it. A raw file has none, Cloudinary keeps
+     *                   the bytes and never works out what they are, so
      *                   naming one can send it looking for a file that is not
      *                   there.
      */
@@ -416,7 +416,7 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
      *
      * <p>{@code name=value} pairs sorted by name, joined with {@code &}, the
      * API secret appended with no separator, SHA-1, lower-case hex. Values go
-     * in unencoded — signing the encoded form produces a signature the server
+     * in unencoded, signing the encoded form produces a signature the server
      * will not agree with.
      *
      * <p>Package-private so a test can pin it to the worked example in
@@ -478,7 +478,7 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
         return isBlank(config.folder()) ? withoutExtension : config.folder() + "/" + withoutExtension;
     }
 
-    /** The extension, without the dot — Cloudinary calls this the format. */
+    /** The extension, without the dot, Cloudinary calls this the format. */
     static String formatFor(String key) {
         int dot = key.lastIndexOf('.');
         int slash = key.lastIndexOf('/');
@@ -494,7 +494,7 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
      *
      * <p>PDFs were {@code image}, which Cloudinary permits and which was a
      * mistake: as an image, a PDF is <i>opened</i> on upload so that pages can
-     * be rendered, and a PDF Cloudinary cannot open is refused — "Password-
+     * be rendered, and a PDF Cloudinary cannot open is refused, "Password-
      * protected PDFs are not supported". A bank statement in Nigeria is very
      * often exactly that, locked with the customer's date of birth, so every
      * loan application carrying one was turned away at the last step. Nobody
@@ -549,7 +549,7 @@ public class CloudinaryReceiptStorage implements ReceiptStorage {
      * obvious choice and is not: it is part of Spring's reactive story and
      * touching it loads {@code org.reactivestreams.Publisher}, which is not on
      * the classpath of a plain Web MVC service. Nothing said so at build time
-     * or at startup — the class only fails when it is first used, so every
+     * or at startup, the class only fails when it is first used, so every
      * receipt upload died with a {@code NoClassDefFoundError} and the customer
      * was told something went wrong on our side.
      *

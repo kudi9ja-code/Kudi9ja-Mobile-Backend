@@ -32,11 +32,11 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Three separate things, deliberately not conflated:
  *
  * <ul>
- *   <li><b>Sign-in</b> — email and password. Establishes the session.
- *   <li><b>Passcode</b> — six digits, on every reopen. Confirms the phone is in
+ *   <li><b>Sign-in</b>, email and password. Establishes the session.
+ *   <li><b>Passcode</b>, six digits, on every reopen. Confirms the phone is in
  *       the right hands. It is not an authentication factor on its own and buys
  *       nothing without a live session.
- *   <li><b>PIN</b> — four digits, before every money movement. Verified here,
+ *   <li><b>PIN</b>, four digits, before every money movement. Verified here,
  *       never taken on the client's word that it was entered.
  * </ul>
  */
@@ -181,7 +181,7 @@ public class AuthService {
 
         if (!SecretHasher.constantTimeEquals(parsed.tokenId(), session.getRefreshTokenId())) {
             sessions.revokeAllForUser(session.getUserId(), "A refresh token was replayed", now);
-            log.warn("Refresh token replay on session {} — every session for that account was revoked",
+            log.warn("Refresh token replay on session {}, every session for that account was revoked",
                     session.getId());
             notifications.push(
                     session.getUserId(),
@@ -386,7 +386,7 @@ public class AuthService {
     private static ApiException notActivated() {
         return new ApiException(
                 ErrorCode.ACCOUNT_NOT_ACTIVATED,
-                "Kudi9ja set this account up for you. To start using it, sign up with your BVN — "
+                "Kudi9ja set this account up for you. To start using it, sign up with your BVN, "
                         + "your loan and details will be waiting.");
     }
 

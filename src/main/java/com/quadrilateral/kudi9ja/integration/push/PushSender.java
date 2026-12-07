@@ -49,7 +49,7 @@ public interface PushSender {
 
     /**
      * @param delivered how many the provider accepted
-     * @param invalidTokens tokens the provider says will never work again —
+     * @param invalidTokens tokens the provider says will never work again,
      *                      an app that was uninstalled, or a token that has
      *                      rotated. These are deleted rather than retried,
      *                      because retrying them for ever is how a token table

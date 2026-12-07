@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin/announcements")
-@Tag(name = "Admin — announcements", description = "A push notification to every customer")
+@Tag(name = "Admin, announcements", description = "A push notification to every customer")
 public class AdminAnnouncementController {
 
     private final NotificationService notifications;

@@ -22,8 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Entering a loan customer opens an account for them at once. While that
  * account is still not activated and nothing has been repaid since the entry,
- * the whole entry can be taken back: the loan, its file, and — if this was the
- * only thing on it — the account itself. After that the loan is real history,
+ * the whole entry can be taken back: the loan, its file, and, if this was the
+ * only thing on it, the account itself. After that the loan is real history,
  * closed by repayment or write-off like any other.
  */
 @Service

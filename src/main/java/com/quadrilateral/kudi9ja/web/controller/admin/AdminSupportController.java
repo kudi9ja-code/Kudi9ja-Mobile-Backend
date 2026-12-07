@@ -35,7 +35,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  */
 @RestController
 @RequestMapping("/api/v1/admin/support")
-@Tag(name = "Admin — help and complaints", description = "Answering customers in real time")
+@Tag(name = "Admin, help and complaints", description = "Answering customers in real time")
 public class AdminSupportController {
 
     private final SupportService support;

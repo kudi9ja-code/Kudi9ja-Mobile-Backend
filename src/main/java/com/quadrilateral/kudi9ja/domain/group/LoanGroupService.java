@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Group loans.
  *
  * <p>Anyone with access to the admin panel may open a group, and must name its
- * loan officer — any member of the team — when they do. After that the group is
+ * loan officer, any member of the team, when they do. After that the group is
  * run by that officer, whatever their role: adding borrowers, correcting them,
  * taking them off. An owner or administrator can step in. Every borrower added to a group
  * gets the group's officer as their lead loan officer.
@@ -230,8 +230,8 @@ public class LoanGroupService {
     // ── Hooks for the loan import ─────────────────────────────────────────
 
     /**
-     * Checks the signed-in admin may enter a borrower into this group — its
-     * officer, an owner or an administrator — and returns them as the actor.
+     * Checks the signed-in admin may enter a borrower into this group, its
+     * officer, an owner or an administrator, and returns them as the actor.
      */
     @Transactional(readOnly = true)
     public AdminUser requireCanAddTo(UUID groupId) {

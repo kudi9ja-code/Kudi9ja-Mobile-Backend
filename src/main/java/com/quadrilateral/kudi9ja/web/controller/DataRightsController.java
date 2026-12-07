@@ -28,9 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
  * <b>erasure</b>, answered by closing the account.
  *
  * <p>Both are on the customer's own account and neither is an admin action.
- * Nobody at Kudi9ja can close an account from the panel — the one route through
+ * Nobody at Kudi9ja can close an account from the panel, the one route through
  * is this one, behind the customer's own password and a code sent to their
- * email — because closure applies retention rules that need the customer's
+ * email, because closure applies retention rules that need the customer's
  * decision rather than a support agent's.
  *
  * <p>The Act allows thirty days to answer a subject access request. The export

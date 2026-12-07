@@ -29,10 +29,8 @@ public final class WalletDtos {
     public record WalletResponse(
             BigDecimal balance,
             String customerRef,
-            BigDecimal totalSaved,
             BigDecimal totalOwed,
             BigDecimal netWorth,
-            BigDecimal totalInterestEarned,
             BigDecimal totalDeposited,
             BigDecimal pendingWithdrawals,
             boolean hideBalance,
@@ -83,7 +81,7 @@ public final class WalletDtos {
      *                      money is going
      * @param accountNumber and the account it named
      *
-     *     <p>Neither chooses the destination — that is always the payout
+     *     <p>Neither chooses the destination, that is always the payout
      *     account on the customer's own record, resolved and name-matched when
      *     it was set. They are checked against it and the request is refused if
      *     they differ, so an app that showed the customer one destination

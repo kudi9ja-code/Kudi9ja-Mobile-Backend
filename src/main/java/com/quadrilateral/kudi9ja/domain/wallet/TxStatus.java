@@ -4,8 +4,8 @@ package com.quadrilateral.kudi9ja.domain.wallet;
  * Where a transaction stands.
  *
  * <p>Almost everything settles successful immediately. A withdrawal is written
- * pending — the wallet is debited at request, not at approval, so the money
- * cannot be spent twice while it is being reviewed — and becomes successful on
+ * pending, the wallet is debited at request, not at approval, so the money
+ * cannot be spent twice while it is being reviewed, and becomes successful on
  * approval or reversed on decline.
  *
  * <p>A reversed transaction is never deleted. The ledger is append-only: the

@@ -75,7 +75,7 @@ public final class LoanImportDtos {
 
             /**
              * A flat fee taken off the payout. Loans are no longer given with
-             * one — the transaction fee is on each repayment — so it is only
+             * one, the transaction fee is on each repayment, so it is only
              * for an older paper loan that had one.
              */
             @DecimalMin(value = "0", message = "The transaction fee cannot be negative.")
@@ -145,7 +145,7 @@ public final class LoanImportDtos {
             UUID groupId,
 
             /**
-             * A customer already on the system, to add another loan to — a past
+             * A customer already on the system, to add another loan to, a past
              * one or the one running now. Their BVN and name come from the account.
              */
             UUID customerId,
@@ -256,7 +256,7 @@ public final class LoanImportDtos {
             BigDecimal repaymentFeeRate,
             BigDecimal repaymentFees,
             int installmentCount,
-            /** Instalments in whole naira, rounded up — every loan since the repayment fee. */
+            /** Instalments in whole naira, rounded up, every loan since the repayment fee. */
             boolean wholeNaira,
             BigDecimal netDisbursed,
             String purpose,

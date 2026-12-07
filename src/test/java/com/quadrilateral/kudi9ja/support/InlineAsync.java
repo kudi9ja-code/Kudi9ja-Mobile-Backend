@@ -16,7 +16,7 @@ import org.springframework.core.task.TaskExecutor;
  * not been sent yet and fail on timing rather than on behaviour.
  *
  * <p>So the threading is removed rather than waited on. What these tests are
- * about is what was sent and to whom — the handover to the provider is the same
+ * about is what was sent and to whom, the handover to the provider is the same
  * call either way.
  */
 public class InlineAsync {

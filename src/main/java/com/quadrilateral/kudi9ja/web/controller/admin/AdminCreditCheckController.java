@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** A customer's credit score from the bureaus, on their admin record. */
 @RestController
 @RequestMapping("/api/v1/admin/customers/{customerId}/credit-checks")
-@Tag(name = "Admin — credit checks", description = "Credit bureau score by BVN, via Dojah")
+@Tag(name = "Admin, credit checks", description = "Credit bureau score by BVN, via Dojah")
 public class AdminCreditCheckController {
 
     private final CreditCheckService credit;

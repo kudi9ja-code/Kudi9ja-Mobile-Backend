@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin")
-@Tag(name = "Admin — loan groups", description = "Numbered, named groups of borrowers, each run by one loan officer")
+@Tag(name = "Admin, loan groups", description = "Numbered, named groups of borrowers, each run by one loan officer")
 public class AdminLoanGroupController {
 
     private final LoanGroupService groups;

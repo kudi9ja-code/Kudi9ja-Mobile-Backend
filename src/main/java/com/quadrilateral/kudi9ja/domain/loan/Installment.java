@@ -13,7 +13,7 @@ import java.time.temporal.ChronoUnit;
  *
  * @param amount the whole instalment: the share of the loan and interest, plus
  *               {@code fee}
- * @param fee    the transaction fee within {@code amount} — a percentage of
+ * @param fee    the transaction fee within {@code amount}, a percentage of
  *               the share of the loan and interest on loans priced since it was
  *               introduced, zero before
  */

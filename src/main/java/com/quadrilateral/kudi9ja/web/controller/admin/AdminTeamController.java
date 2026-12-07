@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Who has the panel.
  *
- * <p>Reading the team is open to every admin — knowing who can see your record
+ * <p>Reading the team is open to every admin, knowing who can see your record
  * is not privileged information. Changing it is the owner's alone.
  *
  * <p>Three rules hold, and each closes a way the panel could be lost or given
@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
  *       mistyped address cannot hand the panel to a stranger, and there is
  *       never a second credential to steal.
  *   <li><b>Nobody can revoke their own access.</b> Not demote, not suspend, not
- *       remove — each would take away the permission needed to undo it. The
+ *       remove, each would take away the permission needed to undo it. The
  *       team list marks the caller's own row as uneditable so the panel does
  *       not offer buttons that will be refused.
  *   <li><b>The last active owner cannot be demoted or suspended.</b> Rule two
@@ -45,7 +45,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin/team")
-@Tag(name = "Admin — team", description = "Granting, promoting and suspending panel access")
+@Tag(name = "Admin, team", description = "Granting, promoting and suspending panel access")
 public class AdminTeamController {
 
     private final AdminTeamService team;
@@ -120,8 +120,8 @@ public class AdminTeamController {
     /**
      * Removes a grant.
      *
-     * <p>The Kudi9ja account is untouched: the person keeps their wallet, their
-     * savings and their loans. All they lose is the panel.
+     * <p>The Kudi9ja account is untouched: the person keeps their wallet and
+     * their loans. All they lose is the panel.
      */
     @DeleteMapping("/{adminId}")
     @Operation(summary = "Remove panel access. The customer account is unaffected.")

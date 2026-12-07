@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
  * a half-finished sign-up nobody came back to, a one-time code that has
  * expired, an idempotency key from a request no client will retry. Leaving them
  * costs storage, but more to the point an expired sign-up draft holds a BVN and
- * an NIN, and identity data nobody needs is data best not kept — the Privacy
+ * an NIN, and identity data nobody needs is data best not kept, the Privacy
  * Policy commits to holding it only as long as the purpose lasts.
  *
  * <p>Deliberately not here: anything on the ledger, a pay-in claim, a

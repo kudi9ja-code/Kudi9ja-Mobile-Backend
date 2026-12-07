@@ -24,7 +24,7 @@ import lombok.Setter;
  * account the customer already holds, in their own name, which is what
  * {@link #payoutBank} and {@link #payoutAccountNumber} hold. What the customer
  * has instead is a {@link #getCustomerRef() customer reference} for matching
- * payments — it is not payable into.
+ * payments, it is not payable into.
  *
  * <p>Nothing on this row is ever returned whole. The secret answer and the
  * three credential hashes never leave the server, and the BVN and NIN are

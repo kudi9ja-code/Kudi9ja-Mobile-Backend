@@ -16,7 +16,7 @@ import lombok.Setter;
  * One group of notifications a customer has switched off.
  *
  * <p>Only rows for groups they have actually changed. Absence means on, so a
- * customer who has never opened the settings screen hears about their money —
+ * customer who has never opened the settings screen hears about their money,
  * the right default, and it keeps the table small.
  *
  * <p>Nothing here can silence a group that {@code NotifyKind} marks

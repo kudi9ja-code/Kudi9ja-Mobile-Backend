@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * A group loan: a numbered group of borrowers from one place — "Group 3,
- * Oja Oba market" — looked after by one loan officer.
+ * A group loan: a numbered group of borrowers from one place, "Group 3,
+ * Oja Oba market", looked after by one loan officer.
  *
  * <p>The officer's name and email are copied here so the group still says who
  * ran it after their panel access ends.
@@ -66,6 +66,6 @@ public class LoanGroup {
     private String createdBy;
 
     public String label() {
-        return "Group " + number + " — " + name;
+        return "Group " + number + ", " + name;
     }
 }

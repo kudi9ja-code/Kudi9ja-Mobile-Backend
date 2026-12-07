@@ -42,7 +42,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * ledger, a withdrawal that debits before it is approved. None of those can be
  * seen from inside a single service.
  *
- * <p>The scheduled jobs are switched off here. A maturity sweep firing halfway
+ * <p>The scheduled jobs are switched off here. A job firing halfway
  * through a test would be a race, and each sweep is exercised directly where it
  * is tested.
  */
@@ -87,7 +87,7 @@ class CustomerJourneyTest {
     /**
      * The bootstrap owner.
      *
-     * <p>Named in configuration rather than being whoever signed up first — on
+     * <p>Named in configuration rather than being whoever signed up first, on
      * a server, the first account is a stranger. Created once and signed into
      * thereafter, because these tests share a database.
      */
@@ -114,7 +114,7 @@ class CustomerJourneyTest {
         SignUpFlow.Session session = flow.signUp(customerEmail);
 
         // Nothing is given away. A new account starts at zero with an empty
-        // ledger — no sign-up bonus, no free credit.
+        // ledger, no sign-up bonus, no free credit.
         JsonNode wallet = getJson("/api/v1/wallet", session);
         assertThat(wallet.get("balance").decimalValue()).isEqualByComparingTo(BigDecimal.ZERO);
 
@@ -182,7 +182,7 @@ class CustomerJourneyTest {
         assertThat(getJson("/api/v1/payins/reference", customer).get("reference").asText())
                 .isEqualTo(reference);
 
-        // Copying it is what mints the next one — every payment gets its own,
+        // Copying it is what mints the next one, every payment gets its own,
         // so two transfers of the same amount on the same day can be told apart.
         JsonNode next = postJson("/api/v1/payins/reference/copied", customer, null);
         assertThat(next.get("reference").asText()).isNotEqualTo(reference);
@@ -252,7 +252,7 @@ class CustomerJourneyTest {
      * The withdrawal screen prefills the bank and account from the profile and
      * lets them be edited. If the server simply ignored an edited value, the app
      * would show a confirmation naming one bank and the money would go to
-     * another — so a named destination that does not match is refused, with the
+     * another, so a named destination that does not match is refused, with the
      * reason and the real one.
      */
     @Test
@@ -321,65 +321,6 @@ class CustomerJourneyTest {
         assertThat(balanceOf(customer)).isEqualByComparingTo("100000.00");
     }
 
-    // ── Savings ────────────────────────────────────────────────────────────
-
-    @Test
-    @DisplayName("a Fixed plan pays its return upfront and cannot be broken")
-    void fixedPaysUpfrontAndCannotBreak() throws Exception {
-        SignUpFlow.Session customer = flow.signUp(customerEmail);
-        SignUpFlow.Session admin = owner();
-        fundWallet(customer, admin, "200000");
-
-        JsonNode plan = postJson("/api/v1/savings/plans/fixed", customer, """
-                {"title": "Rainy day", "principal": 100000, "days": 365, "pin": "5271"}
-                """);
-
-        // ₦100,000 locked, ₦17,000 back in the wallet the same moment.
-        assertThat(balanceOf(customer)).isEqualByComparingTo("117000.00");
-        assertThat(plan.get("interestPaid").decimalValue()).isEqualByComparingTo("17000.00");
-
-        // And it cannot be broken, with the reason rather than silence.
-        mvc.perform(post("/api/v1/savings/plans/{id}/break", plan.get("id").asText())
-                        .header("Authorization", "Bearer " + customer.accessToken())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"pin": "5271"}
-                                """))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value("PLAN_CANNOT_BREAK"));
-    }
-
-    @Test
-    @DisplayName("breaking a Target plan returns every naira and forfeits only the bonus")
-    void targetBreakReturnsPrincipalInFull() throws Exception {
-        SignUpFlow.Session customer = flow.signUp(customerEmail);
-        SignUpFlow.Session admin = owner();
-        fundWallet(customer, admin, "500000");
-
-        JsonNode plan = postJson("/api/v1/savings/plans/target", customer, """
-                {"title": "New laptop", "goal": 300000, "frequency": "MONTHLY",
-                 "months": 6, "emoji": "💻", "pin": "5271"}
-                """);
-        String planId = plan.get("id").asText();
-
-        postJson("/api/v1/savings/plans/" + planId + "/topup", customer, """
-                {"amount": 120000, "pin": "5271"}
-                """);
-        BigDecimal afterSaving = balanceOf(customer);
-
-        JsonNode released = postJson("/api/v1/savings/plans/" + planId + "/break", customer, """
-                {"pin": "5271"}
-                """);
-
-        // Every naira saved comes back. No break fee, no cut of the principal.
-        assertThat(released.get("principalReturned").decimalValue())
-                .isEqualByComparingTo("120000.00");
-        // And the bonus is forfeited, which is the whole incentive the plan
-        // was built on.
-        assertThat(released.get("bonusPaid").decimalValue()).isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(balanceOf(customer)).isEqualByComparingTo(afterSaving.add(new BigDecimal("120000")));
-    }
-
     // ── Borrowing ──────────────────────────────────────────────────────────
 
     @Test
@@ -388,14 +329,11 @@ class CustomerJourneyTest {
         SignUpFlow.Session customer = flow.signUp(customerEmail);
         SignUpFlow.Session admin = owner();
         fundWallet(customer, admin, "1000000");
-        postJson("/api/v1/savings/plans/fixed", customer, """
-                {"title": "Collateral", "principal": 500000, "days": 365, "pin": "5271"}
-                """);
 
         JsonNode quote = getJson("/api/v1/loans/quote?amount=200000&months=3", customer);
         assertThat(quote.get("processingFee").decimalValue()).isEqualByComparingTo("5000.00");
         assertThat(quote.get("totalInterest").decimalValue()).isEqualByComparingTo("50000.00");
-        // ₦250,000 in three monthly instalments, rounded up to the naira — ₦83,334, ₦83,334, ₦83,332 —
+        // ₦250,000 in three monthly instalments, rounded up to the naira, ₦83,334, ₦83,334, ₦83,332,
         // each with a 2% transaction fee rounded up: ₦1,667 three times.
         assertThat(quote.get("loanAndInterest").decimalValue()).isEqualByComparingTo("250000.00");
         assertThat(quote.get("installmentBase").decimalValue()).isEqualByComparingTo("83334.00");
@@ -429,9 +367,6 @@ class CustomerJourneyTest {
         SignUpFlow.Session customer = flow.signUp(customerEmail);
         SignUpFlow.Session admin = owner();
         fundWallet(customer, admin, "1000000");
-        postJson("/api/v1/savings/plans/fixed", customer, """
-                {"title": "Collateral", "principal": 500000, "days": 365, "pin": "5271"}
-                """);
         borrowing.borrow(customer, admin, "200000", 3, "Stock for the shop");
         JsonNode loan = getJson("/api/v1/loans", customer).get(0);
         // ₦200,000 over 3 months at 25%, plus the 2% on each repayment: ₦255,001
@@ -522,9 +457,6 @@ class CustomerJourneyTest {
         SignUpFlow.Session admin = owner();
 
         fundWallet(customer, admin, "800000");
-        postJson("/api/v1/savings/plans/fixed", customer, """
-                {"title": "Locked", "principal": 200000, "days": 90, "pin": "5271"}
-                """);
         postJson("/api/v1/withdrawals", customer, """
                 {"amount": 50000, "pin": "5271"}
                 """);
@@ -643,7 +575,7 @@ class CustomerJourneyTest {
                 "receipt",
                 "transfer.png",
                 MediaType.IMAGE_PNG_VALUE,
-                // Not a real PNG, and it does not need to be — nothing decodes
+                // Not a real PNG, and it does not need to be, nothing decodes
                 // it, an admin looks at it.
                 "receipt-bytes".getBytes());
 
@@ -696,7 +628,7 @@ class CustomerJourneyTest {
         assertThat(profile.get("admin").asBoolean()).isFalse();
         // Absent rather than null: nulls are dropped from every response here.
         // Either way it is not the string "VIEWER", which is the distinction
-        // that matters — no grant at all is not the narrowest grant there is.
+        // that matters, no grant at all is not the narrowest grant there is.
         assertThat(profile.hasNonNull("adminRole")).isFalse();
     }
 
@@ -709,7 +641,7 @@ class CustomerJourneyTest {
         // the whole panel's history out: a nullable instant compared against
         // null gives Postgres a parameter with no type to infer, and it refuses
         // the statement rather than the parameter. H2 infers it, so this guards
-        // the query still runs and returns — the type itself has to be said out
+        // the query still runs and returns, the type itself has to be said out
         // loud in the query for the deployed database to accept it.
         JsonNode page = getJson("/api/v1/admin/audit"
                 + "?category=CUSTOMER"
@@ -747,9 +679,9 @@ class CustomerJourneyTest {
 
         // Accepting the version in force again is harmless and idempotent.
         JsonNode accepted = postJson("/api/v1/me/legal/accept", customer, """
-                {"document": "privacy", "version": "1.4"}
+                {"document": "privacy", "version": "1.5"}
                 """);
-        assertThat(accepted.get("version").asText()).isEqualTo("1.4");
+        assertThat(accepted.get("version").asText()).isEqualTo("1.5");
 
         // A version that is not the one in force is refused with the current
         // number, so the app can fetch and show that instead.
@@ -760,7 +692,7 @@ class CustomerJourneyTest {
                                 {"document": "privacy", "version": "1.0"}
                                 """))
                 .andExpect(status().is4xxClientError())
-                .andExpect(jsonPath("$.details.currentVersion").value("1.4"));
+                .andExpect(jsonPath("$.details.currentVersion").value("1.5"));
     }
 
     private JsonNode getJson(String path, SignUpFlow.Session session) throws Exception {

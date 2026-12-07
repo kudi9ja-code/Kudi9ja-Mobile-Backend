@@ -21,7 +21,7 @@ import lombok.Setter;
  *
  * <p>The request fingerprint is stored alongside the key, so reusing a key for
  * a <i>different</i> request is refused rather than silently answered with the
- * wrong result — which would be worse than doubling.
+ * wrong result, which would be worse than doubling.
  */
 @Entity
 @Table(

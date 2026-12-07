@@ -37,9 +37,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Every repayment customers have made, whichever way it came.
  *
- * <p>Two records hold them. Money that passed through a wallet — paid from the
+ * <p>Two records hold them. Money that passed through a wallet, paid from the
  * balance, through Paystack, by a confirmed bank transfer, or an early
- * settlement — is a loan-repayment row in the ledger. Cash and transfers the
+ * settlement, is a loan-repayment row in the ledger. Cash and transfers the
  * team took outside the app never touch a wallet, so they are recorded
  * repayments instead. This joins the two, the same way the repayments report
  * does, so the panel and the download always agree.
@@ -103,7 +103,7 @@ public class RepaymentHistoryService {
 
     /** Totals across every repayment, for the overview. */
     @Transactional(readOnly = true)
-    public RepaymentDtos.Summary allTime() {
+    public RepaymentDtos.RepaymentSummary allTime() {
         return summarise(all());
     }
 
@@ -148,7 +148,7 @@ public class RepaymentHistoryService {
                     source,
                     source.label(),
                     tx.getUserId(),
-                    u == null ? "—" : u.getFullName(),
+                    u == null ? "-" : u.getFullName(),
                     u == null ? null : u.getCustomerRef(),
                     loan == null ? null : loan.getId(),
                     null,
@@ -162,7 +162,7 @@ public class RepaymentHistoryService {
             ImportedLoan paper = r.getImportedLoanId() == null ? null : importsById.get(r.getImportedLoanId());
             UUID userId = loan != null ? loan.getUserId() : paper == null ? null : paper.getUserId();
             User u = userId == null ? null : people.get(userId);
-            String name = u != null ? u.getFullName() : paper != null ? paper.getFullName() : "—";
+            String name = u != null ? u.getFullName() : paper != null ? paper.getFullName() : "-";
             rows.add(new Row(
                     r.getId(),
                     r.getPaidAt(),
@@ -199,7 +199,7 @@ public class RepaymentHistoryService {
         return Source.WALLET;
     }
 
-    private static RepaymentDtos.Summary summarise(List<Row> rows) {
+    private static RepaymentDtos.RepaymentSummary summarise(List<Row> rows) {
         LocalDate today = Dates.lagosDate(Instant.now());
         BigDecimal total = Money.zero();
         BigDecimal todayTotal = Money.zero();
@@ -228,7 +228,7 @@ public class RepaymentHistoryService {
                 case RECORDED -> byHand = Money.add(byHand, r.amount());
             }
         }
-        return new RepaymentDtos.Summary(
+        return new RepaymentDtos.RepaymentSummary(
                 total, rows.size(), todayTotal, todayCount, month, monthCount, paystack, wallet, transfer, byHand);
     }
 

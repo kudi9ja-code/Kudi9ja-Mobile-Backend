@@ -130,7 +130,7 @@ public class LedgerService {
      * <p>Two things happen and both are permanent: the original row is marked
      * reversed so the record shows what became of the request, and a
      * compensating credit is written so the ledger still replays to the balance.
-     * Nothing is deleted or rewritten — the ledger is append-only.
+     * Nothing is deleted or rewritten, the ledger is append-only.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public WalletTransaction reverse(UUID transactionId, String description, String refundDescription) {
@@ -256,11 +256,9 @@ public class LedgerService {
 
     /** The names {@code relatedType} takes, so they cannot drift apart. */
     public static final class Related {
-        public static final String SAVINGS_PLAN = "savings_plan";
         public static final String LOAN = "loan";
         public static final String PAY_IN = "pay_in";
         public static final String WITHDRAWAL = "withdrawal";
-        public static final String CIRCLE = "thrift_circle";
 
         private Related() {
         }

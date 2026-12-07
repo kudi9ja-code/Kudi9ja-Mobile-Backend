@@ -71,7 +71,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      * <p>A deletion request cannot override the AML rules: identity and
      * transaction records are kept for at least five years after the
      * relationship ends, so closing an account redacts the credentials and
-     * leaves the record. This is the other half of that promise — without it,
+     * leaves the record. This is the other half of that promise, without it,
      * "retained for five years" quietly means "kept forever", and a customer
      * who asked to be forgotten never is.
      */

@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * <p>An admin enters a borrower who has not signed up, with their details, a
  * guarantor and documents, and records the repayments that come in by hand.
  * When the borrower signs up, the loan arrives on their account already
- * carrying every naira recorded — and the file stays visible on their record.
+ * carrying every naira recorded, and the file stays visible on their record.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -134,7 +134,7 @@ class OfflineLoanFileTest {
         assertThat(entered.get("ninLast4").asText()).matches("\\*+" + ninFor(bvn).substring(7));
         assertThat(entered.get("guarantors").get(0).get("fullName").asText()).isEqualTo("Emeka Obi");
         // 200,000 at 32% over four months is 264,000: four instalments of
-        // 66,000, each with today's 2% transaction fee on top — 1,320 — so
+        // 66,000, each with today's 2% transaction fee on top, 1,320, so
         // 5,280 of fees and 269,280 to repay.
         assertThat(entered.get("repaymentFeeRate").decimalValue()).isEqualByComparingTo("0.02");
         assertThat(entered.get("repaymentFees").decimalValue()).isEqualByComparingTo("5280.00");

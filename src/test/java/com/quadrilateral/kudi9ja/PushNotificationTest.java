@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * allowed to say.
  *
  * <p>The delivery itself is somebody else's network, so what is worth testing
- * here is everything around it — the privacy rule on the lock screen, the two
+ * here is everything around it, the privacy rule on the lock screen, the two
  * groups that cannot be silenced, and the guarantee that nothing is sent about
  * a transaction that rolled back.
  */
@@ -105,7 +105,7 @@ class PushNotificationTest {
                     .isEqualTo("Open Kudi9ja to see the details.");
 
             // The figure still travels in the data payload, which the app reads
-            // after it opens — behind the phone's own lock.
+            // after it opens, behind the phone's own lock.
             assertThat(sent.data()).containsEntry("amount", "250000");
             assertThat(sent.data()).containsEntry("kind", "GENERAL");
         }
@@ -139,22 +139,22 @@ class PushNotificationTest {
             registerPhone(customer, "token-lock-3");
 
             notifications.push(
-                    customer.userId(), NotifyKind.INTEREST, "Bonus paid",
-                    "You finished \"New laptop\" and earned ₦12,000.",
+                    customer.userId(), NotifyKind.REPAYMENT_PAID, "Repayment received",
+                    "We received your repayment of ₦12,000.",
                     new java.math.BigDecimal("12000"));
 
             // Found by title rather than by position: the welcome notification
             // from sign-up can share a timestamp with this one, and two rows
             // with the same createdAt have no guaranteed order.
             JsonNode feed = getJson(customer, "/api/v1/notifications");
-            JsonNode bonus = null;
+            JsonNode paid = null;
             for (JsonNode item : feed.get("items")) {
-                if ("Bonus paid".equals(item.get("title").asText())) {
-                    bonus = item;
+                if ("Repayment received".equals(item.get("title").asText())) {
+                    paid = item;
                 }
             }
-            assertThat(bonus).as("the notification should be in the feed").isNotNull();
-            assertThat(bonus.get("body").asText())
+            assertThat(paid).as("the notification should be in the feed").isNotNull();
+            assertThat(paid.get("body").asText())
                     .as("the app keeps the figure the lock screen withheld")
                     .contains("12,000");
         }
@@ -268,14 +268,14 @@ class PushNotificationTest {
                             .header(HttpHeaders.AUTHORIZATION, customer.bearer())
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
-                                    {"kind": "AUTO_SAVE", "enabled": false}
+                                    {"kind": "REPAYMENT_PAID", "enabled": false}
                                     """))
                     .andExpect(status().isOk());
 
-            notifications.push(customer.userId(), NotifyKind.AUTO_SAVE, "Auto-save skipped", "body");
+            notifications.push(customer.userId(), NotifyKind.REPAYMENT_PAID, "Repayment received", "body");
 
             assertThat(pushes.all()).as("no push").isEmpty();
-            // But it is still in the feed — muting is about the buzz, not the record.
+            // But it is still in the feed, muting is about the buzz, not the record.
             assertThat(getJson(customer, "/api/v1/notifications").get("items")).isNotEmpty();
         }
 
@@ -314,7 +314,7 @@ class PushNotificationTest {
 
             assertThat(security.get("canBeSwitchedOff").asBoolean()).isFalse();
             assertThat(security.get("whyNot").asText()).contains("somebody else is in your account");
-            assertThat(byKind(prefs, "AUTO_SAVE").get("canBeSwitchedOff").asBoolean()).isTrue();
+            assertThat(byKind(prefs, "REPAYMENT_PAID").get("canBeSwitchedOff").asBoolean()).isTrue();
         }
     }
 
@@ -352,7 +352,7 @@ class PushNotificationTest {
         pushes.clear();
         postJson(admin, "/api/v1/admin/payins/" + claimId + "/confirm", "{}");
 
-        // And confirming tells them the money arrived — without saying how much.
+        // And confirming tells them the money arrived, without saying how much.
         assertThat(pushes.all()).isNotEmpty();
         RecordingPushSender.Sent confirmed = pushes.all().get(0);
         assertThat(confirmed.title()).contains("Payment");

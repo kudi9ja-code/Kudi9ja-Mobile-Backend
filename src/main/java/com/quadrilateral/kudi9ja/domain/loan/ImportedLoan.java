@@ -25,8 +25,8 @@ import lombok.Setter;
 /**
  * A loan written on paper before the customer had an account.
  *
- * <p>For about a month the company lent by hand — a transfer from the company
- * account, a schedule in a notebook — to customers who have not signed up yet.
+ * <p>For about a month the company lent by hand, a transfer from the company
+ * account, a schedule in a notebook, to customers who have not signed up yet.
  * An admin enters each of those loans here against the customer's BVN. When
  * that BVN is verified at signup, the row becomes an ordinary {@link Loan} on
  * the new account and the customer opens the app to find what they owe already
@@ -37,8 +37,8 @@ import lombok.Setter;
  *
  * <p>The BVN, NIN, date of birth, email and phone are cleared when the row is
  * claimed. The account holds them from then on, and a second copy is one more
- * place identity data can leak from. The rest of the file — address, business,
- * guarantors, documents — belongs to the loan and stays with it.
+ * place identity data can leak from. The rest of the file, address, business,
+ * guarantors, documents, belongs to the loan and stays with it.
  */
 @Entity
 @Table(

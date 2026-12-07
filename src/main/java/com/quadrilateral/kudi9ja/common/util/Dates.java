@@ -8,7 +8,7 @@ import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Date arithmetic shared by savings maturity, loan schedules and the
+ * Date arithmetic shared by loan schedules and the
  * collections window.
  *
  * <p>Everything is reckoned in West Africa Time. A repayment falls due on a

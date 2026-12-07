@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** Every repayment customers have made. Read-only, open to every admin. */
 @RestController
 @RequestMapping("/api/v1/admin/repayments")
-@Tag(name = "Admin — repayments", description = "Repayment history across all loans")
+@Tag(name = "Admin, repayments", description = "Repayment history across all loans")
 public class AdminRepaymentController {
 
     private final RepaymentHistoryService repayments;

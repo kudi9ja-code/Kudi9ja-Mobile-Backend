@@ -18,15 +18,15 @@ import org.springframework.stereotype.Component;
  * <p><b>What this means in practice.</b> Somebody can open a Kudi9ja account
  * using another person's BVN and NIN, and nothing here will notice. The
  * identity on an account is what the customer typed, and should be treated as a
- * claim rather than a fact — by support, by anyone reading the admin panel, and
+ * claim rather than a fact, by support, by anyone reading the admin panel, and
  * by anyone deciding what a new account may do.
  *
  * <p>It also means the payout account is unverified. The Terms promise payouts
  * only into an account in the customer's own name; with no name enquiry, that
  * promise rests on the customer having typed their own account number.
  *
- * <p>The format checks are kept — eleven digits, a bank on the list, ten digits
- * — because a typo is worth catching even when nothing else is. They are input
+ * <p>The format checks are kept, eleven digits, a bank on the list, ten digits
+ * because a typo is worth catching even when nothing else is. They are input
  * validation, not verification, and the difference matters.
  *
  * <p>Binding a licensed provider later changes nothing above this class: both
@@ -41,7 +41,7 @@ public class SelfDeclaredIdentityVerifier implements IdentityVerifier, BankAccou
 
     public SelfDeclaredIdentityVerifier() {
         log.warn("Identity is SELF-DECLARED. No BVN, NIN or bank account is checked against any "
-                + "institution — an account can be opened in somebody else's name, and a payout "
+                + "institution, an account can be opened in somebody else's name, and a payout "
                 + "account is whatever the customer typed. This is a configured choice; bind a "
                 + "licensed provider to change it.");
     }

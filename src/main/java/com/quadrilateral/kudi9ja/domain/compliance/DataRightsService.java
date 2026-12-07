@@ -31,14 +31,6 @@ import com.quadrilateral.kudi9ja.domain.payout.WithdrawalRequest;
 import com.quadrilateral.kudi9ja.domain.payout.WithdrawalRequestRepository;
 import com.quadrilateral.kudi9ja.domain.review.AppReviewRepository;
 import com.quadrilateral.kudi9ja.domain.payout.WithdrawalStatus;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsPlan;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsPlanRepository;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsStatus;
-import com.quadrilateral.kudi9ja.domain.thrift.ThriftCircle;
-import com.quadrilateral.kudi9ja.domain.thrift.ThriftCircleRepository;
-import com.quadrilateral.kudi9ja.domain.thrift.ThriftContribution;
-import com.quadrilateral.kudi9ja.domain.thrift.ThriftContributionRepository;
-import com.quadrilateral.kudi9ja.domain.thrift.ThriftMember;
 import com.quadrilateral.kudi9ja.domain.user.AccountStatus;
 import com.quadrilateral.kudi9ja.domain.user.AuthService;
 import com.quadrilateral.kudi9ja.domain.user.User;
@@ -95,14 +87,13 @@ import org.springframework.transaction.annotation.Transactional;
  * override that. So closing an account is a <b>redaction, not a deletion</b>:
  * the credentials are destroyed immediately and the record is kept until its
  * retention runs out, at which point {@link #erase} finally removes it. The
- * customer is told both halves of that in plain words — a "delete" that
+ * customer is told both halves of that in plain words, a "delete" that
  * silently means "keep indefinitely" is the version of this that destroys
  * trust.
  *
- * <p>Closing is refused while anything is unfinished. Money in the wallet, a
- * running plan, an open loan, a payment under review, a live thrift circle:
- * every one of those would either strand the customer's money or somebody
- * else's, and none of them is improved by being abandoned.
+ * <p>Closing is refused while anything is unfinished. Money in the wallet, an
+ * open loan, a payment under review: every one of those would strand the
+ * customer's money, and none of them is improved by being abandoned.
  */
 @Service
 public class DataRightsService {
@@ -116,28 +107,25 @@ public class DataRightsService {
      * holding it none the wiser about what they may now ask for.
      */
     private static final List<String> DATA_SUBJECT_RIGHTS = List.of(
-            "Access — ask what we hold about you. This document is that answer.",
-            "Rectification — have anything wrong put right.",
-            "Erasure — ask us to delete your data, subject to the records we are "
+            "Access, ask what we hold about you. This document is that answer.",
+            "Rectification, have anything wrong put right.",
+            "Erasure, ask us to delete your data, subject to the records we are "
                     + "required by law to keep.",
-            "Restriction — ask us to stop using your data while a dispute is settled.",
-            "Objection — object to a particular use of your data.",
-            "Portability — take this file to another provider.",
-            "Withdraw consent — where we relied on your consent, take it back.",
-            "Human review — ask a person to look again at any automated decision "
+            "Restriction, ask us to stop using your data while a dispute is settled.",
+            "Objection, object to a particular use of your data.",
+            "Portability, take this file to another provider.",
+            "Withdraw consent, where we relied on your consent, take it back.",
+            "Human review, ask a person to look again at any automated decision "
                     + "that went against you, including a declined or reduced loan.");
 
     private final UserRepository users;
     private final AdminUserRepository admins;
     private final LedgerService ledger;
     private final WalletTransactionRepository transactions;
-    private final SavingsPlanRepository plans;
     private final LoanRepository loans;
     private final ImportedLoanRepository importedLoans;
     private final PayInClaimRepository claims;
     private final WithdrawalRequestRepository withdrawals;
-    private final ThriftCircleRepository circles;
-    private final ThriftContributionRepository contributions;
     private final NotificationRepository notifications;
     private final DeviceTokenRepository devices;
     private final AppReviewRepository reviews;
@@ -155,13 +143,10 @@ public class DataRightsService {
             AdminUserRepository admins,
             LedgerService ledger,
             WalletTransactionRepository transactions,
-            SavingsPlanRepository plans,
             LoanRepository loans,
             ImportedLoanRepository importedLoans,
             PayInClaimRepository claims,
             WithdrawalRequestRepository withdrawals,
-            ThriftCircleRepository circles,
-            ThriftContributionRepository contributions,
             NotificationRepository notifications,
             DeviceTokenRepository devices,
             AppReviewRepository reviews,
@@ -186,13 +171,10 @@ public class DataRightsService {
         this.admins = admins;
         this.ledger = ledger;
         this.transactions = transactions;
-        this.plans = plans;
         this.loans = loans;
         this.importedLoans = importedLoans;
         this.claims = claims;
         this.withdrawals = withdrawals;
-        this.circles = circles;
-        this.contributions = contributions;
         this.notifications = notifications;
         this.devices = devices;
         this.reviews = reviews;
@@ -231,8 +213,8 @@ public class DataRightsService {
      * Everything held about one customer.
      *
      * <p>No extra credential is asked for. The caller already holds a live
-     * session, and a live session can already read the profile, the ledger, the
-     * plans and the loans one endpoint at a time — this gathers the same data
+     * session, and a live session can already read the profile, the ledger and
+     * the loans one endpoint at a time, this gathers the same data
      * into one document, so a second gate here would be friction rather than
      * security. What it does instead is <b>write the request to the audit
      * log</b>, so an export that was not the customer's doing leaves a trace.
@@ -258,11 +240,9 @@ public class DataRightsService {
                 profileOf(user),
                 walletOf(user),
                 transactionsOf(user),
-                plansOf(user),
                 loansOf(user),
                 payInsOf(user),
                 withdrawalsOf(user),
-                circlesOf(user),
                 noticesOf(user),
                 reviewOf(user),
                 agreementsOf(user),
@@ -370,7 +350,7 @@ public class DataRightsService {
         int years = properties.compliance().recordRetentionYears();
 
         return new DataRightsDtos.About(
-                "Your Kudi9ja data — everything we hold about you",
+                "Your Kudi9ja data, everything we hold about you",
                 now,
                 user.getId(),
                 user.getFullName(),
@@ -447,29 +427,6 @@ public class DataRightsService {
                 tx.getOccurredAt());
     }
 
-    private List<DataRightsDtos.SavingsPlan> plansOf(User user) {
-        return plans.findByUserIdOrderByStartDateDesc(user.getId()).stream()
-                .map(plan -> new DataRightsDtos.SavingsPlan(
-                        plan.getId(),
-                        plan.getTitle(),
-                        plan.getType().name(),
-                        plan.getPrincipal(),
-                        plan.getLockDays(),
-                        plan.getAnnualRate(),
-                        plan.getInterestPaid(),
-                        plan.getTargetAmount(),
-                        plan.getBonusRate(),
-                        plan.isBonusPaid(),
-                        plan.getContributions(),
-                        plan.getMissedContributions(),
-                        plan.getStatus().name(),
-                        plan.getStartDate(),
-                        plan.getMaturityDate(),
-                        plan.getClosedAt(),
-                        plan.getClosureNote()))
-                .toList();
-    }
-
     private List<DataRightsDtos.Loan> loansOf(User user) {
         return loans.findByUserIdOrderByRequestedAtDesc(user.getId()).stream()
                 .map(loan -> new DataRightsDtos.Loan(
@@ -526,44 +483,6 @@ public class DataRightsService {
                         request.getReviewedAt(),
                         request.getNote()))
                 .toList();
-    }
-
-    /**
-     * The circles this customer is in, and their own payments into them.
-     *
-     * <p>The other members appear as a count. They are real people with their
-     * own rights, and one member's subject access request must not become a
-     * route to everybody else's payment history.
-     */
-    private List<DataRightsDtos.Circle> circlesOf(User user) {
-        List<DataRightsDtos.Circle> result = new ArrayList<>();
-
-        for (ThriftCircle circle : circles.findForMember(user.getId())) {
-            Optional<ThriftMember> seat = circle.memberFor(user.getId());
-
-            List<DataRightsDtos.CircleContribution> mine =
-                    contributions.findByCircleIdAndUserIdOrderByRoundAsc(circle.getId(), user.getId())
-                            .stream()
-                            .map(DataRightsService::toCircleContribution)
-                            .toList();
-
-            result.add(new DataRightsDtos.Circle(
-                    circle.getId(),
-                    circle.getName(),
-                    circle.getContribution(),
-                    circle.getFrequency().name(),
-                    circle.size(),
-                    circle.getCurrentRound(),
-                    circle.getStartDate(),
-                    seat.map(ThriftMember::getJoinedAt).orElse(null),
-                    seat.map(ThriftMember::getLeftAt).orElse(null),
-                    mine));
-        }
-        return result;
-    }
-
-    private static DataRightsDtos.CircleContribution toCircleContribution(ThriftContribution c) {
-        return new DataRightsDtos.CircleContribution(c.getRound(), c.getAmount(), c.getPaidAt());
     }
 
     private List<DataRightsDtos.Notice> noticesOf(User user) {
@@ -669,7 +588,6 @@ public class DataRightsService {
                 blockers.isEmpty(),
                 blockers,
                 ledger.balanceOf(userId),
-                lockedInSavings(userId),
                 outstandingOnLoans(userId),
                 retentionNote());
     }
@@ -754,8 +672,8 @@ public class DataRightsService {
         // stay; being listed in a group is not something the law asks us to keep.
         groupMembers.deleteAll(groupMembers.findByUserId(userId));
 
-        // Conversations with the team are kept — a complaint is a record we
-        // must be able to produce — but none is left open in the team's queue
+        // Conversations with the team are kept, a complaint is a record we
+        // must be able to produce, but none is left open in the team's queue
         // waiting for somebody who has gone.
         for (SupportConversation c : supportConversations.findByUserIdOrderByLastMessageAtDesc(userId)) {
             if (!c.isResolved()) {
@@ -801,7 +719,7 @@ public class DataRightsService {
                         "Your name, date of birth, BVN and NIN",
                         "Your address and contact details",
                         "Every transaction on your wallet",
-                        "Your savings plans and loans",
+                        "Your loans",
                         "Which version of each agreement you accepted, and your signature",
                         "Your face check photos and any credit checks we made",
                         "Your conversations and complaints with us, and the files you sent in them"),
@@ -851,7 +769,7 @@ public class DataRightsService {
             users.save(user);
 
             // Conversations with the team: kept as records until now, and now
-            // gone — messages, the files sent in them, and the conversation.
+            // gone, messages, the files sent in them, and the conversation.
             for (SupportConversation c : supportConversations.findByUserIdOrderByLastMessageAtDesc(user.getId())) {
                 List<SupportMessage> messages = supportMessages.findByConversationIdOrderByCreatedAtAsc(c.getId());
                 for (SupportMessage m : messages) {
@@ -914,13 +832,7 @@ public class DataRightsService {
         BigDecimal balance = ledger.balanceOf(userId);
         if (Money.isPositive(balance)) {
             blockers.add("Your wallet still holds " + Money.naira(balance)
-                    + " — withdraw it to your bank account first.");
-        }
-
-        BigDecimal locked = lockedInSavings(userId);
-        if (Money.isPositive(locked)) {
-            blockers.add("You have " + Money.naira(locked)
-                    + " in savings that has not been released yet.");
+                    + ", withdraw it to your bank account first.");
         }
 
         BigDecimal owed = outstandingOnLoans(userId);
@@ -945,13 +857,6 @@ public class DataRightsService {
                     : pendingWithdrawals + " withdrawals are still being reviewed.");
         }
 
-        long activeCircles = circles.countActiveForMember(userId);
-        if (activeCircles > 0) {
-            blockers.add(activeCircles == 1
-                    ? "You are in a thrift circle that is still running — leave it first."
-                    : "You are in " + activeCircles + " thrift circles that are still running.");
-        }
-
         admins.findByEmailIgnoreCase(user.getEmail())
                 .filter(grant -> grant.isActive() && grant.getRole() == AdminRole.OWNER)
                 .filter(grant -> admins.countByRoleAndActiveTrue(AdminRole.OWNER) <= 1)
@@ -960,16 +865,6 @@ public class DataRightsService {
                                 + "owner before closing your account."));
 
         return blockers;
-    }
-
-    /** Money still inside a plan: running, or matured but not yet taken out. */
-    private BigDecimal lockedInSavings(UUID userId) {
-        return Money.of(plans
-                .findByUserIdAndStatusInOrderByMaturityDateAsc(
-                        userId, List.of(SavingsStatus.ACTIVE, SavingsStatus.MATURED))
-                .stream()
-                .map(SavingsPlan::getPrincipal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add));
     }
 
     private BigDecimal outstandingOnLoans(UUID userId) {
@@ -983,8 +878,8 @@ public class DataRightsService {
     /**
      * The last active owner cannot leave by closing their account either.
      *
-     * <p>The blocker list already says so, so reaching this is a race — two
-     * owners closing at the same moment — rather than a surprise.
+     * <p>The blocker list already says so, so reaching this is a race, two
+     * owners closing at the same moment, rather than a surprise.
      */
     private void refuseClosingTheLastOwner(AdminUser grant) {
         if (grant.isActive()

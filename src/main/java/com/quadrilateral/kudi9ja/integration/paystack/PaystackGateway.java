@@ -9,8 +9,8 @@ import java.util.Map;
  *
  * <p>An interface so the domain never holds an HTTP client, and so the tests
  * can stand a fake in front of the real thing. There is no bean at all when no
- * secret key is configured — services take an {@code ObjectProvider} and fall
- * back to the manual flow — so a deployment without Paystack still runs.
+ * secret key is configured, services take an {@code ObjectProvider} and fall
+ * back to the manual flow, so a deployment without Paystack still runs.
  *
  * <p>Amounts are in kobo, as Paystack counts them.
  */

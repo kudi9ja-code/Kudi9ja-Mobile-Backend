@@ -39,9 +39,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * <p>Two tiers, both per address, both per minute:
  *
  * <ul>
- *   <li><b>auth</b> — the endpoints that need no token: signing up, signing
+ *   <li><b>auth</b>, the endpoints that need no token: signing up, signing
  *       in, codes, password reset. Tight, because a person never comes close.
- *   <li><b>general</b> — everything, as a backstop. Loose enough for a busy
+ *   <li><b>general</b>, everything, as a backstop. Loose enough for a busy
  *       handset refreshing every screen, far too tight for a script.
  * </ul>
  *
@@ -57,7 +57,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * anyone can dodge by rotating a fake.
  *
  * <p>Runs before Spring Security, so a refused request costs a map lookup and
- * nothing else — no token parse, no session read, no database.
+ * nothing else, no token parse, no session read, no database.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
@@ -164,10 +164,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 - Instant.now().getEpochSecond();
         secondsLeft = Math.max(1, secondsLeft);
 
-        // Once per window per address, not once per refused request — a flood
+        // Once per window per address, not once per refused request, a flood
         // that is being refused must not also flood the log.
         if (window.counter.get() == limitFor(tier) + 1) {
-            log.warn("Rate limit ({}) tripped by {} on {} — {} in the window",
+            log.warn("Rate limit ({}) tripped by {} on {}, {} in the window",
                     tier, address, request.getRequestURI(), window.counter.get());
         }
 
@@ -200,14 +200,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
      * The address to count against.
      *
      * <p>With no proxy in front, the socket's peer. Behind one, the entry that
-     * proxy appended to {@code X-Forwarded-For} — which is the <i>last</i>
+     * proxy appended to {@code X-Forwarded-For}, which is the <i>last</i>
      * one, since each hop appends. Reading the first entry, as most examples
      * do, keys the limiter on a value the client typed.
      */
     String clientAddress(HttpServletRequest request) {
         // Spring's ForwardedHeaderFilter runs first, and it both strips
         // X-Forwarded-For from what later filters see and rewrites
-        // getRemoteAddr() from the header's FIRST entry — the one the client
+        // getRemoteAddr() from the header's FIRST entry, the one the client
         // wrote. Neither is any use here. The raw container request still
         // holds the header as it arrived, so that is what is read.
         HttpServletRequest raw = request;

@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
  *       be recovered one character at a time.
  *   <li><b>The caller currently holds panel access.</b> Checked against the
  *       database on this request, not taken from the URL. A signed URL that
- *       leaks — pasted into a chat, left in a browser history — must not be a
+ *       leaks, pasted into a chat, left in a browser history, must not be a
  *       key to a customer's bank details in somebody else's hands.
  *   <li><b>The view is written to the audit log.</b> A receipt carries a
  *       customer's name and their bank details, and the Privacy Policy commits
@@ -52,7 +52,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin/receipts")
-@Tag(name = "Admin — receipts", description = "Serving receipts over signed, expiring URLs")
+@Tag(name = "Admin, receipts", description = "Serving receipts over signed, expiring URLs")
 public class AdminReceiptController {
 
     private final ReceiptStorage storage;
@@ -132,7 +132,7 @@ public class AdminReceiptController {
         }
         // A bank statement arrives as whatever the bank sent. Served as its
         // real type so the viewer opens it rather than downloading an opaque
-        // blob — the admin has to read this, not collect it.
+        // blob, the admin has to read this, not collect it.
         if (lower.endsWith(".doc")) {
             return MediaType.parseMediaType("application/msword");
         }

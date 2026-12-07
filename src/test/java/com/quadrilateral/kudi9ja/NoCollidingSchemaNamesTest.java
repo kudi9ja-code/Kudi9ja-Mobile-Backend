@@ -19,14 +19,14 @@ import org.junit.jupiter.api.Test;
 /**
  * No two request or response records share a name.
  *
- * <p>This test exists because two did. {@code SignupDtos.ReviewRequest} —
- * accepting the agreements — and {@code PayInDtos.ReviewRequest} — confirming a
- * payment claim — were both called {@code ReviewRequest}.
+ * <p>This test exists because two did. {@code SignupDtos.ReviewRequest},
+ * accepting the agreements, and {@code PayInDtos.ReviewRequest}, confirming a
+ * payment claim, were both called {@code ReviewRequest}.
  *
  * <p>Java did not mind: they are nested in different classes and every call site
  * was correct. The OpenAPI document minded a great deal. Schemas there are keyed
  * by simple name, so one of the two won and the endpoints taking the other were
- * published with the wrong shape — the admin confirm and reject endpoints, which
+ * published with the wrong shape, the admin confirm and reject endpoints, which
  * take a single {@code note}, were documented as taking {@code acceptedVersions}
  * and {@code accepted}.
  *
@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
  * trusted the published contract. They would build something that cannot work
  * and find out at runtime, against a shape the document told them was right.
  *
- * <p>Reading the source rather than the generated document is deliberate — it
+ * <p>Reading the source rather than the generated document is deliberate, it
  * needs no Spring context, so it runs in milliseconds and fails at the moment
  * the second record is named rather than after a deploy.
  */
@@ -45,7 +45,7 @@ class NoCollidingSchemaNamesTest {
     private static final Path DTO_DIR =
             Path.of("src/main/java/com/quadrilateral/kudi9ja/web/dto");
 
-    /** {@code public record Name(} — the shape springdoc turns into a schema. */
+    /** {@code public record Name(}, the shape springdoc turns into a schema. */
     private static final Pattern RECORD =
             Pattern.compile("public\\s+record\\s+([A-Z][A-Za-z0-9_]*)\\s*\\(");
 
@@ -81,7 +81,7 @@ class NoCollidingSchemaNamesTest {
     /**
      * A guard on the guard.
      *
-     * <p>If the pattern ever stops matching — a refactor, a formatting change —
+     * <p>If the pattern ever stops matching, a refactor, a formatting change,
      * the test above would find nothing and pass, which is the worst way for a
      * check to fail.
      */

@@ -15,7 +15,7 @@ import lombok.Setter;
 
 /**
  * One message in a conversation: text, a file, or both. Never edited and
- * never deleted — a complaint's record is what was said, when.
+ * never deleted, a complaint's record is what was said, when.
  */
 @Entity
 @Table(

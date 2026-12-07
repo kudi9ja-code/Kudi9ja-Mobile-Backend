@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Money in — the only route it takes.
+ * Money in, the only route it takes.
  *
  * <p>There is no card, no USSD and no instant credit. A customer transfers to
  * the collection account from their own bank, quoting a reference we mint, and
@@ -64,7 +64,7 @@ public class PayInController {
      *
      * <p>The account named here is the <b>company's collection account</b>, and
      * it is the same for everyone. It is not the customer's account, because
-     * Kudi9ja issues none — which is exactly why the reference matters.
+     * Kudi9ja issues none, which is exactly why the reference matters.
      */
     @GetMapping("/reference")
     @Operation(summary = "The reference currently on this customer's screen")
@@ -77,7 +77,7 @@ public class PayInController {
      *
      * <p>The copy is the event worth recording. Until then the reference is
      * text on a screen; afterwards it is on its way into a bank narration, and
-     * an admin holding a statement needs to be able to find it — which is why
+     * an admin holding a statement needs to be able to find it, which is why
      * it is written down here and shown on the customer's admin record.
      *
      * <p>Answers with the <b>next</b> reference, so the screen refreshes the
@@ -92,7 +92,7 @@ public class PayInController {
 
     /** Kept so an older build of the app still works. */
     @PostMapping("/reference")
-    @Operation(summary = "Deprecated — use GET /reference, then POST /reference/copied")
+    @Operation(summary = "Deprecated, use GET /reference, then POST /reference/copied")
     @Deprecated
     public PayInDtos.PaymentInstructionResponse mintReference() {
         return payIns.activeReference(currentUser.requireId());

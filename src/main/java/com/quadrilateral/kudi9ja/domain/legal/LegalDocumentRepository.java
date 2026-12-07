@@ -15,7 +15,7 @@ public interface LegalDocumentRepository extends JpaRepository<LegalDocument, UU
      *
      * <p>A version published with a future effective date is visible in the
      * admin panel and announced to customers, but does not become the operative
-     * document until its date — the thirty days' notice a material change
+     * document until its date, the thirty days' notice a material change
      * requires would mean nothing if publishing were the same as applying.
      */
     @Query("""

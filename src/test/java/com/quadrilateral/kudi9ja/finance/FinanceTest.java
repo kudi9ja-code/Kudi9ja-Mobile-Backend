@@ -2,158 +2,27 @@ package com.quadrilateral.kudi9ja.finance;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.quadrilateral.kudi9ja.domain.savings.AutoFrequency;
 import com.quadrilateral.kudi9ja.domain.settings.PlatformSettings;
 import com.quadrilateral.kudi9ja.domain.settings.SettingsDefaults;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The money formulas, checked against the figures the product publishes.
  *
  * <p>These are not tests of the implementation so much as of the promises. Each
  * one pins a number the app shows a customer, or an invariant the rate card has
- * to satisfy for the pricing to make sense at all — the sort of thing that
+ * to satisfy for the pricing to make sense at all, the sort of thing that
  * would still "work" if it broke, and would simply be quietly wrong.
  */
 class FinanceTest {
 
     private final PlatformSettings settings = SettingsDefaults.first();
-
-    // ── Fixed Savings: priced by the day ───────────────────────────────────
-
-    @Nested
-    @DisplayName("Fixed Savings is priced by the day, never rounded to months")
-    class FixedSavings {
-
-        /**
-         * The published table, on ₦100,000 at 17% a year over a 365-day year.
-         *
-         * <p>171 days is in here on purpose. It is not a whole number of months
-         * and never rounds to one — a customer who asks for 171 days is priced
-         * for 171 days.
-         */
-        @ParameterizedTest(name = "{0} days on ₦100,000 returns ₦{1}")
-        @CsvSource({
-                "30,   1397.26",
-                "60,   2794.52",
-                "90,   4191.78",
-                "171,  7964.38",
-                "365, 17000.00",
-                "730, 34000.00",
-                "1825, 85000.00"
-        })
-        void matchesThePublishedTable(int days, BigDecimal expected) {
-            BigDecimal interest = Finance.savingsInterest(
-                    settings, new BigDecimal("100000"), days);
-
-            assertThat(interest).isEqualByComparingTo(expected);
-        }
-
-        @Test
-        @DisplayName("a full year returns exactly the annual rate")
-        void aYearReturnsTheAnnualRate() {
-            assertThat(Finance.savingsInterest(settings, new BigDecimal("100000"), 365))
-                    .isEqualByComparingTo("17000.00");
-        }
-
-        /**
-         * Interest is flat and never compounds. Two years is exactly twice one
-         * year — not 1.17² − 1.
-         */
-        @Test
-        @DisplayName("interest is flat: two years is exactly twice one year")
-        void neverCompounds() {
-            BigDecimal oneYear = Finance.savingsInterest(settings, new BigDecimal("100000"), 365);
-            BigDecimal twoYears = Finance.savingsInterest(settings, new BigDecimal("100000"), 730);
-
-            assertThat(twoYears).isEqualByComparingTo(oneYear.multiply(BigDecimal.valueOf(2)));
-            // Compounded, two years would be ₦36,890. It must not be.
-            assertThat(twoYears).isEqualByComparingTo("34000.00");
-        }
-
-        /**
-         * Ten times the principal earns ten times the return, to within the
-         * kobo that rounding can move.
-         *
-         * <p>Not to the kobo exactly, and it should not be: ₦100,000 over 90
-         * days is ₦4,191.7808, rounded to ₦4,191.78, while ₦1,000,000 is
-         * ₦41,917.808, rounded to ₦41,917.81. Each is correctly rounded at its
-         * own size, and rounding is not linear. Insisting on exact linearity
-         * here would mean rounding the small plan wrongly to make the
-         * arithmetic tidy.
-         */
-        @Test
-        @DisplayName("the return scales with the principal, to within rounding")
-        void scalesWithPrincipal() {
-            BigDecimal onHundredThousand =
-                    Finance.savingsInterest(settings, new BigDecimal("100000"), 90);
-            BigDecimal onOneMillion =
-                    Finance.savingsInterest(settings, new BigDecimal("1000000"), 90);
-
-            assertThat(onOneMillion)
-                    .isCloseTo(
-                            onHundredThousand.multiply(BigDecimal.TEN),
-                            org.assertj.core.data.Offset.offset(new BigDecimal("0.10")));
-        }
-    }
-
-    // ── Target Savings: a bonus on what was actually saved ─────────────────
-
-    @Nested
-    @DisplayName("Target Savings pays a bonus by term band")
-    class TargetSavings {
-
-        @ParameterizedTest(name = "{0} months earns {1}")
-        @CsvSource({
-                "3,  0.025",
-                "5,  0.025",
-                "6,  0.05",
-                "11, 0.05",
-                "12, 0.10",
-                "24, 0.10"
-        })
-        void bonusRatesFollowTheBands(int months, BigDecimal expectedRate) {
-            assertThat(settings.targetRateFor(months)).isEqualByComparingTo(expectedRate);
-        }
-
-        @Test
-        @DisplayName("a target month is thirty days")
-        void aTargetMonthIsThirtyDays() {
-            assertThat(Finance.targetDays(settings, 6)).isEqualTo(180);
-        }
-
-        @Test
-        @DisplayName("the number of runs follows the frequency")
-        void runsFollowFrequency() {
-            assertThat(Finance.targetRuns(settings, AutoFrequency.DAILY, 6)).isEqualTo(180);
-            assertThat(Finance.targetRuns(settings, AutoFrequency.WEEKLY, 6)).isEqualTo(180 / 7);
-            assertThat(Finance.targetRuns(settings, AutoFrequency.MONTHLY, 6)).isEqualTo(6);
-        }
-
-        /**
-         * The bonus is paid on what was <b>actually</b> saved, not on the goal.
-         * A missed auto-save is skipped rather than failed, so the two figures
-         * routinely differ and paying on the goal would be paying for money
-         * that never arrived.
-         */
-        @Test
-        @DisplayName("the bonus is computed on what was saved, not on the goal")
-        void bonusIsOnWhatWasSaved() {
-            BigDecimal saved = new BigDecimal("450000");
-            BigDecimal bonus = Finance.targetBonus(saved, new BigDecimal("0.10"));
-
-            assertThat(bonus).isEqualByComparingTo("45000.00");
-        }
-    }
 
     // ── Lending: flat interest, priced per tenure ──────────────────────────
 

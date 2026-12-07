@@ -50,7 +50,7 @@ public final class RepaymentDtos {
     }
 
     /** Totals for everything the filters match, not only the page shown. */
-    public record Summary(
+    public record RepaymentSummary(
             BigDecimal total,
             long count,
             BigDecimal today,
@@ -63,6 +63,6 @@ public final class RepaymentDtos {
             BigDecimal recordedByHand) {
     }
 
-    public record History(PageResponse<Row> page, Summary summary) {
+    public record History(PageResponse<Row> page, RepaymentSummary summary) {
     }
 }

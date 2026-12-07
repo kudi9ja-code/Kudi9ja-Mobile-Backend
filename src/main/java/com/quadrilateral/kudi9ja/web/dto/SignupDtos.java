@@ -167,7 +167,7 @@ public final class SignupDtos {
      * Step 2, confirming the code sent by email.
      *
      * <p>Only the code. The email and the purpose are read off the draft rather
-     * than accepted from the client — a client that could name the address a
+     * than accepted from the client, a client that could name the address a
      * code was checked against could check a code against somebody else's.
      */
     public record EmailCodeRequest(

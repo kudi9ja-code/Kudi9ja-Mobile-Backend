@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
  *
  * <p>Both are evidence rather than decoration. The Terms rely on the Evidence
  * Act 2011 in saying that our records of what a customer accepted, and when,
- * are admissible — a legal acceptance carrying a device and an address is worth
+ * are admissible, a legal acceptance carrying a device and an address is worth
  * considerably more than a bare timestamp. The same pair on a sign-in is what
  * lets a customer look at their own security screen and recognise a session
  * that is not theirs.

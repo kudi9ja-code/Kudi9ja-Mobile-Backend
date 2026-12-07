@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * A document an admin attached to a loan's file — a statement, an ID card, a
+ * A document an admin attached to a loan's file, a statement, an ID card, a
  * photograph of the shop, the signed paper agreement.
  *
  * <p>Attached either to an imported loan that is still waiting for its

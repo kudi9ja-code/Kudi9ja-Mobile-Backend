@@ -10,7 +10,7 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
  * The cost of hashing a secret, and what happens when it changes.
  *
  * <p>Argon2id was configured at 64 MiB per hash. Opening an account performs
- * four of them — password, security answer, sign-in passcode, transaction PIN —
+ * four of them, password, security answer, sign-in passcode, transaction PIN,
  * and the container runs with {@code -XX:+ExitOnOutOfMemoryError} on an
  * instance with 512 MiB of memory. An over-generous setting there does not make
  * sign-up slow; it kills the process in the middle of a request, and the
@@ -39,7 +39,7 @@ class PasswordHashingCostTest {
      * <p>Argon2 stores its parameters inside the hash, so verification reads
      * them from the stored value rather than from configuration. If it did not,
      * lowering the memory would have made every password, passcode and PIN
-     * already on file unverifiable — every customer locked out, with no way
+     * already on file unverifiable, every customer locked out, with no way
      * back other than restoring the old number and hoping nobody had signed up
      * in between.
      */

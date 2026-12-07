@@ -17,7 +17,7 @@ public interface WalletRepository extends JpaRepository<Wallet, UUID> {
      *
      * <p>Every movement goes through this. Two concurrent debits would
      * otherwise both read the same balance, both find it sufficient, and both
-     * succeed — which is exactly how a wallet is spent twice.
+     * succeed, which is exactly how a wallet is spent twice.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select w from Wallet w where w.userId = :userId")

@@ -16,7 +16,6 @@ import com.quadrilateral.kudi9ja.web.dto.AdminDtos;
 import com.quadrilateral.kudi9ja.web.dto.LoanDtos;
 import com.quadrilateral.kudi9ja.web.dto.OfflineLoanDtos;
 import com.quadrilateral.kudi9ja.web.dto.PayInDtos;
-import com.quadrilateral.kudi9ja.web.dto.SavingsDtos;
 import com.quadrilateral.kudi9ja.web.dto.WalletDtos;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>Reading is open to every admin; changing a customer's standing needs the
  * customer permission, which viewers do not hold. <b>Opening a record is itself
- * written to the audit log</b> — a customer record holds an address, a date of
+ * written to the audit log</b>, a customer record holds an address, a date of
  * birth and a payout account, and the Privacy Policy commits to being able to
  * say who looked at it.
  *
@@ -55,7 +54,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin/customers")
-@Tag(name = "Admin — customers", description = "The customer list, full records, and standing")
+@Tag(name = "Admin, customers", description = "The customer list, full records, and standing")
 public class AdminCustomerController {
 
     private final AdminCustomerService customers;
@@ -191,12 +190,12 @@ public class AdminCustomerController {
      * Every payment reference this customer has copied, newest first.
      *
      * <p>What an admin compares a bank narration against. A customer copies a
-     * reference, transfers with it, and uploads the receipt — this is the list
+     * reference, transfers with it, and uploads the receipt, this is the list
      * that says we issued exactly that reference, to exactly this person, at
      * exactly that time.
      *
      * <p>Also shows which have been claimed, so a reference that was taken away
-     * and never used stands out — and a narration matching nothing on this list
+     * and never used stands out, and a narration matching nothing on this list
      * is worth a second look before anything is credited.
      */
     @GetMapping("/{customerId}/references")
@@ -205,15 +204,6 @@ public class AdminCustomerController {
         customers.detail(customerId);
         return payIns.copiedReferences(customerId).stream()
                 .map(PayInDtos.IssuedReferenceResponse::from)
-                .toList();
-    }
-
-    @GetMapping("/{customerId}/plans")
-    @Operation(summary = "A customer's savings plans")
-    public List<SavingsDtos.PlanResponse> plans(@PathVariable UUID customerId) {
-        Instant now = Instant.now();
-        return customers.plans(customerId).stream()
-                .map(plan -> SavingsDtos.PlanResponse.from(plan, now))
                 .toList();
     }
 
@@ -227,7 +217,7 @@ public class AdminCustomerController {
      * Flags a customer for review.
      *
      * <p>A flag records a concern and nothing else. The customer keeps
-     * transacting and their app looks exactly as it did — it is the step before
+     * transacting and their app looks exactly as it did, it is the step before
      * a freeze rather than a quiet version of one.
      */
     @PostMapping("/{customerId}/flag")
@@ -262,7 +252,7 @@ public class AdminCustomerController {
      *
      * <p>Support's first question when somebody says their balance is wrong.
      * The balance must be reconstructible from the ledger, so a divergence here
-     * is a defect to be chased rather than a number to be corrected by hand —
+     * is a defect to be chased rather than a number to be corrected by hand,
      * and there is deliberately no endpoint for correcting it by hand.
      */
     @GetMapping("/{customerId}/reconciliation")

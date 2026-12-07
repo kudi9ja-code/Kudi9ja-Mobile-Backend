@@ -17,9 +17,9 @@ public final class Money {
     public static final int SCALE = 2;
 
     /**
-     * The scale interest is computed at before it is rounded to kobo. Savings
-     * interest is a rate times a day count; keeping the intermediate wide stops
-     * a 171-day plan drifting from the published yield.
+     * The scale interest is computed at before it is rounded to kobo. Keeping
+     * the intermediate wide stops a rate times an amount drifting from the
+     * published figure.
      */
     public static final int CALC_SCALE = 10;
 

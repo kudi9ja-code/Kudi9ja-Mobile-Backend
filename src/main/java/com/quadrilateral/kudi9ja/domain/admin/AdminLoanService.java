@@ -43,7 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
  *       relying on an admin to check the clock.
  *   <li><b>Every collections contact is logged.</b> Same document, same reason.
  *   <li><b>Never the borrower's contacts, family or employer.</b> There is no
- *       endpoint that could — a reminder goes to the borrower's own
+ *       endpoint that could, a reminder goes to the borrower's own
  *       notification feed and nowhere else.
  *   <li><b>Nothing here adds to a balance.</b> The only thing that does is
  *       the late charge on missed repayments, in
@@ -81,7 +81,7 @@ public class AdminLoanService {
      * The lending book, or one status of it.
      *
      * <p>Without a status this is every loan ever written, not only the open
-     * ones. The panel shows a book and totals it — disbursed, collected, fees —
+     * ones. The panel shows a book and totals it, disbursed, collected, fees,
      * and a book that quietly omits the loans that were repaid reports a
      * smaller company than the one that exists. Filtering to a closed status
      * used to return nothing at all for the same reason.
@@ -155,7 +155,7 @@ public class AdminLoanService {
      * Stops pursuing a debt.
      *
      * <p>The row is closed rather than deleted, and the amount repaid is left
-     * exactly as it stands — writing a loan off says the company will not chase
+     * exactly as it stands, writing a loan off says the company will not chase
      * it, not that it was never lent. That distinction matters for the credit
      * score, which counts loans repaid and not loans forgiven, and for the
      * five-year retention the AML rules require.

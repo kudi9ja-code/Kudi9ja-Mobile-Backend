@@ -17,7 +17,7 @@ import lombok.Setter;
  * <p>It exists because of what happens between the app and the bank. The
  * customer copies a reference, leaves for their banking app, and transfers with
  * it in the narration. If nothing recorded that they were given it, the only
- * copy would be the one they typed — and an admin holding a bank statement
+ * copy would be the one they typed, and an admin holding a bank statement
  * would have nothing to compare it against until a claim arrived, if it ever
  * did.
  *
@@ -27,7 +27,7 @@ import lombok.Setter;
  * on their record would be three things for an admin to rule out.
  *
  * <p>One is active at a time. Copying it retires it and mints the next, so
- * every payment carries its own — two transfers of the same amount on the same
+ * every payment carries its own, two transfers of the same amount on the same
  * day are otherwise impossible to tell apart on a statement.
  */
 @Entity

@@ -103,7 +103,7 @@ public class LocalReceiptStorage implements ReceiptStorage {
      * Resolves a key under the root, refusing anything that escapes it.
      *
      * <p>A key arrives from a signed URL, and a signature proves the key has
-     * not been edited — but the check costs nothing and a path traversal here
+     * not been edited, but the check costs nothing and a path traversal here
      * would read any file the process can.
      */
     private Path resolve(String key) {

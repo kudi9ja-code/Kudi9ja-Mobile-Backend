@@ -4,7 +4,7 @@ spring:
 
   autoconfigure:
     exclude:
-      # There is no username-and-password login anywhere in this API — every
+      # There is no username-and-password login anywhere in this API, every
       # call carries a bearer token. Left in, this auto-configuration prints a
       # generated password on every boot and registers a user that can sign in
       # with it, which is a real credential nobody meant to create.
@@ -26,7 +26,7 @@ spring:
     open-in-view: false
     hibernate:
       # Flyway owns the schema. Hibernate is only allowed to check that the
-      # mapping still matches it, never to change it — a process that can alter
+      # mapping still matches it, never to change it, a process that can alter
       # a live money schema on startup is a process that eventually will.
       ddl-auto: validate
     properties:
@@ -48,8 +48,8 @@ spring:
       # on a modern phone, small enough that the endpoint is not a way to fill
       # the disk.
       max-file-size: 12MB
-      # A loan application carries four of them in one request — a statement
-      # and three photographs of the premises — so the request cap has to be
+      # A loan application carries four of them in one request, a statement
+      # and three photographs of the premises, so the request cap has to be
       # more than one file's worth. It was 16MB, which is one statement and two
       # pictures from a modern phone: enough to refuse a perfectly ordinary
       # application before it reached any code that could explain why.
@@ -134,7 +134,7 @@ kudi9ja:
     legal-email: legal@kudi9ja.com
     privacy-email: privacy@kudi9ja.com
     # Empty on purpose. The number that used to be here did not answer, and a
-    # published contact line that rings out is worse than none — a customer
+    # published contact line that rings out is worse than none, a customer
     # trying to report fraud spends their one good minute on it. Support is by
     # email and WhatsApp, both of which are real. Set this again only when
     # somebody is actually on the end of it.
@@ -158,7 +158,7 @@ kudi9ja:
     #
     # It is not always better. Each hash allocates this much on the JVM heap,
     # opening an account performs four of them, and the container runs with
-    # -XX:+ExitOnOutOfMemoryError — so on a small instance an over-generous
+    # -XX:+ExitOnOutOfMemoryError, so on a small instance an over-generous
     # setting does not slow sign-up down, it kills the process mid-request and
     # the customer is told their connection failed.
     #
@@ -185,10 +185,10 @@ kudi9ja:
     admin-access-token-ttl: PT10M
 
   storage:
-    # local      — the filesystem. Correct for one machine and for tests, and
+    # local     , the filesystem. Correct for one machine and for tests, and
     #              wrong on Render, whose disk is thrown away on every deploy:
     #              receipts would vanish while the claims still pointed at them.
-    # cloudinary — object storage. Survives a deploy.
+    # cloudinary, object storage. Survives a deploy.
     provider: ${RECEIPT_STORAGE:local}
     receipt-directory: ${RECEIPT_DIR:./var/receipts}
     export-directory: ${EXPORT_DIR:./var/exports}
@@ -264,10 +264,10 @@ kudi9ja:
   # identity provider is used: Kudi9ja collects the numbers at signup and
   # checks their format.
   #
-  #   self-declared — the production choice. The customer's word is taken as
+  #   self-declared, the production choice. The customer's word is taken as
   #                   given: an account can be opened in somebody else's name,
   #                   and the payout account is unverified.
-  #   sandbox       — local only; passes or fails on the final digit
+  #   sandbox      , local only; passes or fails on the final digit
   #
   # Empty refuses to start. A deployment that has not chosen must not quietly
   # fall back to something that looks like a check and is not one.
@@ -302,7 +302,7 @@ kudi9ja:
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:true}
     # Sign-up, sign-in, one-time codes, password reset. Generous for a person
-    # — nobody signs in thirty times a minute — and fatal for a script.
+    # nobody signs in thirty times a minute, and fatal for a script.
     auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:30}
     # Everything else, per address. The app polls a handful of endpoints on a
     # refresh; a few hundred a minute is a busy customer, a few thousand is not
@@ -319,7 +319,7 @@ kudi9ja:
     provider: ${PUSH_PROVIDER:}
     service-account-file: ${FIREBASE_SERVICE_ACCOUNT:./var/firebase-service-account.json}
     # The same key, pasted in whole. Hosts that give a service no writable disk
-    # — Render among them — have nowhere to put the file, and push was
+    # Render among them, have nowhere to put the file, and push was
     # unreachable there however the provider was set. Set this and the file is
     # not looked for.
     service-account-json: ${FIREBASE_SERVICE_ACCOUNT_JSON:}
@@ -330,9 +330,9 @@ kudi9ja:
     stale-device-days: 180
 
   # How email leaves the building.
-  #   resend — the transactional provider
-  #   smtp   — a plain mail server
-  #   none   — logged, not sent. Sign-up cannot complete: the code never lands.
+  #   resend, the transactional provider
+  #   smtp  , a plain mail server
+  #   none  , logged, not sent. Sign-up cannot complete: the code never lands.
   mail:
     provider: ${MAIL_PROVIDER:none}
     api-key: ${RESEND_API_KEY:}

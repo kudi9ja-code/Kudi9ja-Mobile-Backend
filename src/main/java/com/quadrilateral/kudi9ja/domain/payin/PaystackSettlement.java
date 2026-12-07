@@ -19,8 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Applies what Paystack said about a payment — credits it, or records that it
- * failed — exactly once.
+ * Applies what Paystack said about a payment, credits it, or records that it
+ * failed, exactly once.
  *
  * <p>Its own bean so the transaction is real: the HTTP call to Paystack is made
  * before this runs, never while a row is locked. The row is taken under a write

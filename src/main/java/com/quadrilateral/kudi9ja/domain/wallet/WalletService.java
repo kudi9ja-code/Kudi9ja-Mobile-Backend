@@ -4,7 +4,6 @@ import com.quadrilateral.kudi9ja.common.error.ApiException;
 import com.quadrilateral.kudi9ja.common.util.Money;
 import com.quadrilateral.kudi9ja.domain.loan.LoanService;
 import com.quadrilateral.kudi9ja.domain.payout.WithdrawalService;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsService;
 import com.quadrilateral.kudi9ja.domain.settings.PlatformSettings;
 import com.quadrilateral.kudi9ja.domain.settings.SettingsService;
 import com.quadrilateral.kudi9ja.domain.user.User;
@@ -23,12 +22,12 @@ import org.springframework.transaction.annotation.Transactional;
  * The wallet as the customer sees it.
  *
  * <p>Read-only. Nothing here moves money: it is credited by a confirmed pay-in,
- * debited by a withdrawal, and moved between the wallet and a plan or a loan by
+ * debited by a withdrawal, and moved between the wallet and a loan by
  * the service that owns each of those. This one only answers questions.
  *
  * <p>There is deliberately no customer-to-customer transfer. Money leaves
- * Kudi9ja by exactly one route — a withdrawal to the customer's own bank
- * account, approved by an admin — and adding a second route into somebody
+ * Kudi9ja by exactly one route, a withdrawal to the customer's own bank
+ * account, approved by an admin, and adding a second route into somebody
  * else's hands is the shape every push-payment fraud takes.
  */
 @Service
@@ -40,7 +39,6 @@ public class WalletService {
     private final WalletTransactionRepository transactions;
     private final UserRepository users;
     private final SettingsService settings;
-    private final SavingsService savings;
     private final LoanService loans;
     private final WithdrawalService withdrawals;
 
@@ -49,14 +47,12 @@ public class WalletService {
             WalletTransactionRepository transactions,
             UserRepository users,
             SettingsService settings,
-            SavingsService savings,
             LoanService loans,
             WithdrawalService withdrawals) {
         this.ledger = ledger;
         this.transactions = transactions;
         this.users = users;
         this.settings = settings;
-        this.savings = savings;
         this.loans = loans;
         this.withdrawals = withdrawals;
     }
@@ -75,15 +71,12 @@ public class WalletService {
                 .orElseThrow(() -> ApiException.notFound("That account"));
 
         BigDecimal balance = ledger.balanceOf(userId);
-        BigDecimal totalSaved = savings.totalSaved(userId);
         BigDecimal totalOwed = loans.totalOwed(userId);
         return new WalletDtos.WalletResponse(
                 balance,
                 user.getCustomerRef(),
-                totalSaved,
                 totalOwed,
-                Money.add(balance, totalSaved),
-                Money.of(transactions.totalInterestEarned(userId)),
+                balance,
                 Money.of(transactions.totalDeposited(userId)),
                 withdrawals.pendingValueFor(userId),
                 user.isHideBalance(),
@@ -114,7 +107,7 @@ public class WalletService {
      *
      * <p>The balance is the running total of an append-only ledger and must be
      * reconstructible by replaying it. A divergence is a defect rather than a
-     * rounding quirk — every row is written at kobo scale — so this reports one
+     * rounding quirk, every row is written at kobo scale, so this reports one
      * and there is deliberately nothing here that corrects a balance by hand.
      */
     @Transactional(readOnly = true)

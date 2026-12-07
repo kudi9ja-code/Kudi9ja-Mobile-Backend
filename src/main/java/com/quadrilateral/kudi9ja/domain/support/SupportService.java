@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Help and complaints.
  *
- * <p>A customer opens a conversation — a question, or a complaint — and the
+ * <p>A customer opens a conversation, a question, or a complaint, and the
  * team answers in it. Every message is kept as written. A complaint is given
  * the times the Terms promise when it is opened (acknowledged within the
  * hours, resolved within the days under {@code kudi9ja.compliance}), and is
@@ -130,7 +130,7 @@ public class SupportService {
                 ? "We have your complaint, reference " + c.getReference() + ". Someone from the team will reply by "
                         + WHEN.format(c.getAcknowledgeBy()) + ", and we aim to resolve it by "
                         + WHEN.format(c.getResolveBy()) + "."
-                : "Thanks — someone from the team will reply here. Your reference is " + c.getReference() + ".",
+                : "Thanks, someone from the team will reply here. Your reference is " + c.getReference() + ".",
                 null);
         // The receipt is the customer's own confirmation; it does not count as
         // unread, and the queue should show what they actually said.

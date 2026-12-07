@@ -110,8 +110,8 @@ class SupportTest {
         SignUpFlow.Session one = flow.signUp(SignUpFlow.freshEmail("askone"));
         SignUpFlow.Session two = flow.signUp(SignUpFlow.freshEmail("asktwo"));
         String id = postJson("/api/v1/support/conversations", one, """
-                {"kind": "ENQUIRY", "category": "Savings", "subject": "How does interest work?",
-                 "message": "When is interest paid on a fixed plan?"}
+                {"kind": "ENQUIRY", "category": "Loans", "subject": "How does interest work?",
+                 "message": "How is interest worked out on a loan?"}
                 """).at("/conversation/id").asText();
 
         mvc.perform(get("/api/v1/support/conversations/" + id).header("Authorization", two.bearer()))
@@ -178,8 +178,8 @@ class SupportTest {
 
         SignUpFlow.Session customer = flow.signUp(SignUpFlow.freshEmail("askviewer"));
         String id = postJson("/api/v1/support/conversations", customer, """
-                {"kind": "ENQUIRY", "category": "Savings", "subject": "When is interest paid?",
-                 "message": "On a fixed plan, when does the interest arrive?"}
+                {"kind": "ENQUIRY", "category": "Loans", "subject": "When is my repayment due?",
+                 "message": "When does my first repayment fall due?"}
                 """).at("/conversation/id").asText();
 
         postJson("/api/v1/admin/support/conversations/" + id + "/assign", viewer, "{}");

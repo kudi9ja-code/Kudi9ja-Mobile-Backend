@@ -6,7 +6,7 @@ import java.time.Duration;
 /**
  * Where a receipt lives once it is uploaded.
  *
- * <p>The client holds a local file path. That is not a receipt — it is a
+ * <p>The client holds a local file path. That is not a receipt, it is a
  * pointer to a file on one phone, useless to the admin who has to match the
  * payment and gone the moment the customer clears their gallery.
  *
@@ -33,7 +33,7 @@ public interface ReceiptStorage {
 
     /**
      * Removes an object. Only for a receipt whose retention period has run out
-     * — a claim's receipt is part of the transaction record and is kept for
+     * a claim's receipt is part of the transaction record and is kept for
      * five years after the relationship ends.
      */
     void delete(String key);

@@ -60,7 +60,7 @@ public class TokenService {
 
     /**
      * @param isAdmin whether the account also holds panel access. It is a hint
-     *                for the client's navigation only — every admin endpoint
+     *                for the client's navigation only, every admin endpoint
      *                re-checks the grant against the database on every request,
      *                because a claim in a token the client holds is exactly the
      *                sort of thing that gets forged.

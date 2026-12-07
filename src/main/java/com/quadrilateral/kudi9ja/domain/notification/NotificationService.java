@@ -37,7 +37,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * <p>Push is the opposite: it happens <b>after</b> the transaction commits, and
  * it may fail freely. Two reasons. A notification about a withdrawal that was
  * then rolled back would be a lie, and this is the one place that can guarantee
- * it is never sent — so the send is deferred until the commit actually happens.
+ * it is never sent, so the send is deferred until the commit actually happens.
  * And Firebase being slow must never be able to fail a customer's withdrawal,
  * so nothing here throws.
  *
@@ -63,7 +63,7 @@ public class NotificationService {
      *
      * <p>{@link #deliverAfterCommit} has to call {@link #deliver} the long way
      * round. A plain {@code deliver(...)} is a call on {@code this}, which goes
-     * nowhere near the proxy — so neither {@code @Async} nor the {@code
+     * nowhere near the proxy, so neither {@code @Async} nor the {@code
      * REQUIRES_NEW} would have any effect and the delivery would quietly run on
      * the caller's thread, which is the thing being fixed.
      */
@@ -105,8 +105,8 @@ public class NotificationService {
      * Queues the push for after the surrounding transaction commits.
      *
      * <p>If the transaction rolls back the callback never runs, so a customer is
-     * never buzzed about money that did not move. Outside a transaction — a
-     * scheduled job, say — it sends immediately.
+     * never buzzed about money that did not move. Outside a transaction, a
+     * scheduled job, say, it sends immediately.
      *
      * <p>Either way the send happens on another thread. {@code afterCommit}
      * runs on the request thread, so a slow provider used to be paid for by the
@@ -143,8 +143,8 @@ public class NotificationService {
             }
 
             // Before the handset check below, and deliberately so. A borrower
-            // with no registered phone — the app uninstalled, notifications
-            // refused, a handset replaced — still owes the money, and is
+            // with no registered phone, the app uninstalled, notifications
+            // refused, a handset replaced, still owes the money, and is
             // exactly the person a reminder has to reach.
             emailIfWarranted(notification);
 
@@ -183,7 +183,7 @@ public class NotificationService {
                     notification.getUserId());
 
             // A token the provider says is dead is deleted rather than retried
-            // for ever — that is how a register becomes mostly dead handsets.
+            // for ever, that is how a register becomes mostly dead handsets.
             result.invalidTokens().forEach(devices::deleteByToken);
 
         } catch (RuntimeException e) {
@@ -198,7 +198,7 @@ public class NotificationService {
      * mailer is asynchronous, and a mail provider having a bad afternoon must
      * not be able to fail the loan sweep that produced this.
      *
-     * <p>Sent to the address on the account. An unverified one is still used —
+     * <p>Sent to the address on the account. An unverified one is still used,
      * a customer who never confirmed their email is a customer who will not get
      * a reminder otherwise, and a reminder sent to an address that bounces
      * costs nothing.

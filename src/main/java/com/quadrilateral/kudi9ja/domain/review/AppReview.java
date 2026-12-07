@@ -16,7 +16,7 @@ import lombok.Setter;
  *
  * <p>One per customer, and theirs to change: a review is an opinion held now,
  * not a record of one held once, so a second rating replaces the first rather
- * than sitting beside it. Every customer can read every review — that is the
+ * than sitting beside it. Every customer can read every review, that is the
  * point of asking.
  *
  * <p>The name shown is the customer's first name and last initial, copied
@@ -42,7 +42,7 @@ public class AppReview {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    /** "Chioma A." — enough to be a person, not enough to be found. */
+    /** "Chioma A.", enough to be a person, not enough to be found. */
     @Column(name = "display_name", nullable = false, length = 80)
     private String displayName;
 

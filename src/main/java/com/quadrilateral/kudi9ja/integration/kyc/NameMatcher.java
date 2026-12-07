@@ -81,7 +81,7 @@ public final class NameMatcher {
             }
             unused.remove(hit);
         }
-        // One shared word is a coincidence — half of Lagos shares a surname.
+        // One shared word is a coincidence, half of Lagos shares a surname.
         return shorter.size() >= 2 || (a.size() == 1 && b.size() == 1);
     }
 

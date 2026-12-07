@@ -15,16 +15,16 @@ import org.junit.jupiter.api.Test;
  * A migration that has reached production is a historical record, not a
  * document to keep current.
  *
- * <p>This test exists because two comments in {@code V3} were reworded — "two
- * guarantors" to "one" — after the file had already run against the live
+ * <p>This test exists because two comments in {@code V3} were reworded, "two
+ * guarantors" to "one", after the file had already run against the live
  * database. Nothing about the SQL changed. Flyway does not care: it checksums
  * the whole file, comments included, and on the next start refused to run at
  * all with "checksum mismatch for migration version 3". Two deploys failed on
  * it, and the feature that was actually being shipped never reached anyone.
  *
  * <p>So every migration that has been applied in production is pinned here by
- * the checksum Flyway will compute for it. Touching one — even a comment, even
- * whitespace — fails this test at compile time on a laptop, rather than at
+ * the checksum Flyway will compute for it. Touching one, even a comment, even
+ * whitespace, fails this test at compile time on a laptop, rather than at
  * boot time on a server that is now down.
  *
  * <p>When a <b>new</b> migration ships, add its checksum here <i>after</i> it
@@ -76,11 +76,11 @@ class DeployedMigrationsAreFrozenTest {
                     .forEach(p -> {
                         String name = p.getFileName().toString();
                         if (!DEPLOYED.containsKey(name)) {
-                            // Not a failure — a new migration is expected to be
+                            // Not a failure, a new migration is expected to be
                             // unpinned until it has deployed. Say what to add.
                             try {
                                 System.out.println("Unpinned migration " + name
-                                        + " — once deployed, pin it with checksum "
+                                        + ", once deployed, pin it with checksum "
                                         + flywayChecksum(p));
                             } catch (IOException e) {
                                 throw new IllegalStateException(e);

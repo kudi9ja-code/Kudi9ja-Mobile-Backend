@@ -19,8 +19,8 @@ import lombok.Setter;
  *
  * <p>The client runs an eight-step wizard and holds the answers as it goes.
  * The server keeps its own copy so that each step can be validated when it is
- * submitted rather than all at once at the end — a customer who mistypes a BVN
- * should hear about it at step three, not after choosing a PIN — and so a
+ * submitted rather than all at once at the end, a customer who mistypes a BVN
+ * should hear about it at step three, not after choosing a PIN, and so a
  * customer whose phone dies at step six can resume rather than start again.
  *
  * <p>Credentials are hashed the moment they arrive, so a draft never holds a

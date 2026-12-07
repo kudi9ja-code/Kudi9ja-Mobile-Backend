@@ -44,7 +44,7 @@ public final class Reference {
      * <p>Fourteen characters. The first part is the customer's own reference,
      * so an admin reading a bank statement can see whose payment it is without
      * a lookup; the last four are random, from an alphabet with no
-     * {@code O}/{@code 0} or {@code I}/{@code 1} to confuse — somebody may be
+     * {@code O}/{@code 0} or {@code I}/{@code 1} to confuse, somebody may be
      * copying this by eye onto a banking app.
      *
      * <p>The dashes are for the human reading it. If a bank strips punctuation
@@ -67,11 +67,6 @@ public final class Reference {
         String ts = Long.toString(System.currentTimeMillis(), 36).toUpperCase(Locale.ROOT);
         String noise = padLeft(Integer.toString(RANDOM.nextInt(0xFFFF), 36).toUpperCase(Locale.ROOT), 4);
         return prefix + "-" + ts + noise;
-    }
-
-    /** An invite code for a thrift circle. */
-    public static String inviteCode() {
-        return ledger("AJO");
     }
 
     /** A case reference a customer can quote back at support. */

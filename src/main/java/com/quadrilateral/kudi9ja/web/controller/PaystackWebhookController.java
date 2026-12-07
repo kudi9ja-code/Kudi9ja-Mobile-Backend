@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Where Paystack tells us what happened: a payment succeeded, a transfer
  * arrived, a transfer failed.
  *
- * <p>Open, because Paystack holds no token — what proves a call is Paystack's
+ * <p>Open, because Paystack holds no token, what proves a call is Paystack's
  * is the signature over the raw body, checked before anything in it is read.
  * The body is taken as bytes for exactly that reason: re-serialised JSON would
  * not match the signature. Paystack retries anything that does not answer

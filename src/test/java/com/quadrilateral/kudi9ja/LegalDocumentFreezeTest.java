@@ -22,7 +22,7 @@ import org.springframework.test.context.ActiveProfiles;
  *
  * <p>Freeze too early and a typo, a wrong address, or a support number that
  * does not answer is stuck in production until somebody remembers to bump a
- * version — which is how this test came to exist: the phone number was removed
+ * version, which is how this test came to exist: the phone number was removed
  * from the shipped file, the file was deployed, and the live Terms carried on
  * publishing the old number because the seeder saw the version already existed
  * and returned.
@@ -53,6 +53,17 @@ class LegalDocumentFreezeTest {
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("the Terms were never seeded"));
+    }
+
+    /**
+     * Other tests sign customers up against the current Terms in the same
+     * database. These two need that version unaccepted, so the test-made
+     * acceptances of it are cleared first.
+     */
+    private void clearTestAcceptances(LegalDocument document) {
+        acceptances.deleteAll(acceptances.findAll().stream()
+                .filter(a -> document.getId().equals(a.getDocumentId()))
+                .toList());
     }
 
     @Test
@@ -172,6 +183,7 @@ class LegalDocumentFreezeTest {
     @DisplayName("an unaccepted document is refreshed from the shipped file")
     void refreshesWhileUnaccepted() {
         LegalDocument before = terms();
+        clearTestAcceptances(before);
         String version = before.getVersion();
 
         // Something that could only have come from an edit nobody made.
@@ -191,12 +203,13 @@ class LegalDocumentFreezeTest {
     /**
      * The property that actually matters. Once one person has agreed to a
      * version, its text is what they agreed to, and no deploy may quietly
-     * change it — a new version is the only honest way to change the terms.
+     * change it, a new version is the only honest way to change the terms.
      */
     @Test
     @DisplayName("a document somebody has accepted is never rewritten")
     void frozenOnceAccepted() {
         LegalDocument document = terms();
+        clearTestAcceptances(document);
         assertThat(acceptances.countByDocumentId(document.getId()))
                 .as("this test needs a document nobody has accepted yet")
                 .isZero();

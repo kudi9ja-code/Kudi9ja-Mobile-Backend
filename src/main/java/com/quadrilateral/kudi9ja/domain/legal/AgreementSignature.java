@@ -14,7 +14,7 @@ import lombok.Setter;
 /**
  * The signature a customer drew, and the name they typed, when they accepted
  * their agreements. Append-only: a signature is evidence, and evidence is not
- * edited. A later signature — on a new version — is a new row.
+ * edited. A later signature, on a new version, is a new row.
  */
 @Entity
 @Table(

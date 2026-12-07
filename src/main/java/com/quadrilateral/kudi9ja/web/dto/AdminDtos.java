@@ -40,7 +40,7 @@ public final class AdminDtos {
      * Granting panel access.
      *
      * <p>Only the email and the role are sent. The name and phone are copied
-     * from the account that already holds the address — they are never typed,
+     * from the account that already holds the address, they are never typed,
      * so the team list cannot drift from the accounts it names.
      */
     public record GrantAccessRequest(
@@ -209,21 +209,9 @@ public final class AdminDtos {
     /** The money side of a customer record. Every figure is derived server-side. */
     public record CustomerFinancials(
             BigDecimal balance,
-            BigDecimal totalSaved,
-            BigDecimal totalInterestEarned,
             BigDecimal totalDeposited,
             BigDecimal totalOwed,
             BigDecimal pendingWithdrawals,
-            /**
-             * Running now, and ever opened.
-             *
-             * <p>Both, because they answer different questions. "Two active
-             * plans" describes the customer today; "two active of eleven"
-             * describes somebody who has been saving with us for years, and an
-             * admin deciding whether to release a payment wants the second.
-             */
-            long activePlans,
-            long totalPlans,
             long activeLoans,
             long totalLoans,
             long overdueLoans,
@@ -286,18 +274,11 @@ public final class AdminDtos {
     }
 
     public record Book(
-            BigDecimal totalSaved,
-
-            /** Interest paid <b>to</b> savers. Money the company has given up. */
-            BigDecimal totalInterestPaid,
-
             BigDecimal totalLent,
 
             /**
-             * Interest charged on every loan paid out, running or closed —
-             * contracted, not collected. It sits beside {@link #totalInterestPaid} so the
-             * panel shows both sides of the rate card rather than only what
-             * savings cost.
+             * Interest charged on every loan paid out, running or closed,
+             * contracted, not collected.
              */
             BigDecimal totalInterestCharged,
 
@@ -319,8 +300,6 @@ public final class AdminDtos {
              * and fees, less every repayment. Falls with each payment.
              */
             BigDecimal totalOutstanding,
-            long activePlans,
-            long maturedPlans,
             long activeLoans,
             long overdueLoans,
             long repaidLoans,

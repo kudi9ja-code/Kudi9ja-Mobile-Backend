@@ -235,7 +235,7 @@ public class LoanImportService {
         // The loan goes on a real account at once: the customer's own if they
         // already have one, otherwise one opened for them now, which they
         // activate by signing up with this BVN. Either way they are a customer
-        // like any other from this moment — schedule, reminders, the loan book.
+        // like any other from this moment, schedule, reminders, the loan book.
         User owner = existing != null ? existing : openForCustomer(saved, actor, now);
         claim(List.of(saved), owner, now);
 

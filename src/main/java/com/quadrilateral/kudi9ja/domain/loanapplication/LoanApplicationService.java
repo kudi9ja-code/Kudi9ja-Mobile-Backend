@@ -40,7 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
  * A customer who has applied has applied, and the balance says so.
  *
  * <p><b>Approving disburses through the existing path.</b> Nothing about
- * pricing, fees, the schedule or the ledger is reimplemented here — the loan is
+ * pricing, fees, the schedule or the ledger is reimplemented here, the loan is
  * created by {@link LoanService#disburse}, the same code that has always
  * written one, so an approved application produces a loan indistinguishable
  * from the ones already on the books.
@@ -172,7 +172,7 @@ public class LoanApplicationService {
 
         validateShape(submission);
 
-        // The hard limits — verified identity, a priced tenure, the amount
+        // The hard limits, verified identity, a priced tenure, the amount
         // bounds. These refuse now rather than after the documents are in.
         // Nothing else does: within them, the amount is the customer's to ask
         // and the admin's to judge.
@@ -339,7 +339,7 @@ public class LoanApplicationService {
      *
      * <p>The hard limits are checked again here rather than trusted from
      * submission. An application may have sat in the queue for days, during
-     * which the customer could have been frozen or lending switched off — and
+     * which the customer could have been frozen or lending switched off, and
      * lending on a week-old view of an account is how money leaves for an
      * account that may no longer receive it.
      */

@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * Walks a test customer through the eight steps of signing up.
  *
  * <p>Shared because more than one test class needs a real account to work with,
- * and because the fixtures are not arbitrary — several of them look it until
+ * and because the fixtures are not arbitrary, several of them look it until
  * you know what the sandbox is doing, and getting one wrong fails a test for a
  * reason that has nothing to do with what it was checking.
  */
@@ -53,8 +53,8 @@ public final class SignUpFlow {
      *
      * <p>A BVN and an NIN each belong to one account and one only, so every
      * customer needs their own. Sequential rather than random, because the
-     * sandbox verifier reads the <b>final digit</b> as an instruction — ending
-     * in 0 means "not found", ending in 9 means "a different person" — and a
+     * sandbox verifier reads the <b>final digit</b> as an instruction, ending
+     * in 0 means "not found", ending in 9 means "a different person", and a
      * random number would fail one run in five for a reason that had nothing to
      * do with the test.
      */
@@ -115,7 +115,7 @@ public final class SignUpFlow {
         return signUp(email, bvn, nextIdentityNumber(12));
     }
 
-    /** With the NIN too — as somebody does who is taking over an account the team opened with it. */
+    /** With the NIN too, as somebody does who is taking over an account the team opened with it. */
     public Session signUp(String email, String bvn, String nin) throws Exception {
         String draftId = prepareDraft(email, bvn, nin);
 
@@ -127,7 +127,7 @@ public final class SignUpFlow {
                                 // The versions in force, the same ones the app
                                 // carries. A stale number here is refused.
                                 "acceptedVersions", Map.of(
-                                        "TERMS", "1.4", "PRIVACY", "1.4", "LENDING", "1.4"),
+                                        "TERMS", "1.5", "PRIVACY", "1.5", "LENDING", "1.5"),
                                 // Every account is signed for, as on the website.
                                 "signature", Map.of("image", SIGNATURE, "typedName", "Chioma Grace Adeyemi")))))
                 .andExpect(status().isCreated())

@@ -19,9 +19,9 @@ import org.junit.jupiter.api.Test;
  *
  * <p>This test exists because one was not. A customer part-way through opening
  * an account typed a short address and was shown <i>"size must be between 5 and
- * 400"</i> — Bean Validation's default, describing a constraint rather than
+ * 400"</i>, Bean Validation's default, describing a constraint rather than
  * telling anybody what to do about it. Nineteen constraints were in that state,
- * across sign-up, loans, savings, circles and the admin panel.
+ * across sign-up, loans and the admin panel.
  *
  * <p>The failure is quiet in exactly the way that matters: the endpoint works,
  * the validation is correct, every test passes, and the only person who ever
@@ -61,7 +61,7 @@ class NoRawValidationMessagesTest {
         assertThat(bare)
                 .as("These fall back to Bean Validation's default wording, which "
                         + "describes the rule rather than telling the customer what "
-                        + "to do — \"size must be between 5 and 400\" in front of "
+                        + "to do, \"size must be between 5 and 400\" in front of "
                         + "somebody halfway through opening an account. Give each a "
                         + "message written for the person who will read it.")
                 .isEmpty();

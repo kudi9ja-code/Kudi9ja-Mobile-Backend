@@ -125,8 +125,8 @@ public class ComplianceJobs {
     /**
      * Freezes accounts that have gone quiet.
      *
-     * <p>Dormancy is not a punishment and nothing is taken: the wallet, the
-     * savings and any loan are all untouched, and the freeze lifts on
+     * <p>Dormancy is not a punishment and nothing is taken: the wallet and
+     * any loan are untouched, and the freeze lifts on
      * re-verification. What it stops is money moving out of an account whose
      * owner has not been seen for a year, which is the case an account takeover
      * most likes.
@@ -154,8 +154,8 @@ public class ComplianceJobs {
                         NotifyKind.SECURITY,
                         "Your account is dormant",
                         "We have not seen any activity on your account for " + months
-                                + " months, so we have put it on hold. Nothing has been taken — your "
-                                + "wallet, savings and any loan are exactly as you left them. "
+                                + " months, so we have put it on hold. Nothing has been taken, your "
+                                + "wallet and any loan are exactly as you left them. "
                                 + "Contact support@kudi9ja.com to verify your identity and reopen it.");
             }
 

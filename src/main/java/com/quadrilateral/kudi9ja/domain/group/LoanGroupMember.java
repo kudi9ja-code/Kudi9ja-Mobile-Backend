@@ -13,7 +13,7 @@ import lombok.Setter;
 
 /**
  * One borrower in a group: a customer with an account, a paper loan whose
- * borrower has not signed up, or — once they sign up — both.
+ * borrower has not signed up, or, once they sign up, both.
  */
 @Entity
 @Table(

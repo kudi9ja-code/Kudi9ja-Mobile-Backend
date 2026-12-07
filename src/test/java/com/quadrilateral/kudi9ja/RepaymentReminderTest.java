@@ -10,14 +10,14 @@ import org.junit.jupiter.api.Test;
 /**
  * Which notifications reach a customer by email as well as by push.
  *
- * <p>Push already carries everything — forty notification sites across loans,
- * thrift, savings, payments and security — and none of that changed. What is
+ * <p>Push already carries everything, notification sites across loans,
+ * payments and security, and none of that changed. What is
  * pinned here is the much smaller question of which of them are *also* worth an
  * email, because getting that wrong is expensive in both directions.
  *
  * <p>Too few, and a borrower who uninstalled the app is never told an
  * instalment is due, then pays a penalty for it. Too many, and a message about
- * every auto-save trains the customer to ignore the sender — so the one that
+ * every auto-save trains the customer to ignore the sender, so the one that
  * finally matters arrives in a folder nobody reads. Email is a channel that
  * gets spent, and this is the record of what it is spent on.
  */
@@ -58,17 +58,13 @@ class RepaymentReminderTest {
     class WhatDoesNot {
 
         /**
-         * All of these still push — that is not in question. They are simply not
+         * All of these still push, that is not in question. They are simply not
          * worth an email each, and sending one would cost the reminders above
          * the attention they depend on.
          */
         @Test
         @DisplayName("routine money movements stay on push alone")
         void routine() {
-            assertThat(NotifyKind.INTEREST.alsoEmail()).isFalse();
-            assertThat(NotifyKind.MATURITY.alsoEmail()).isFalse();
-            assertThat(NotifyKind.AUTO_SAVE.alsoEmail()).isFalse();
-            assertThat(NotifyKind.THRIFT.alsoEmail()).isFalse();
             assertThat(NotifyKind.REPAYMENT_PAID.alsoEmail()).isFalse();
             assertThat(NotifyKind.GENERAL.alsoEmail()).isFalse();
         }
@@ -112,7 +108,7 @@ class RepaymentReminderTest {
         }
 
         /**
-         * Amounts still never reach a locked screen — except on a security
+         * Amounts still never reach a locked screen, except on a security
          * alert, which is useless if it does not say what happened.
          */
         @Test
@@ -127,7 +123,7 @@ class RepaymentReminderTest {
 
         /**
          * A customer who switches repayment reminders off gets neither the push
-         * nor the email. One preference, both channels — a switch that silences
+         * nor the email. One preference, both channels, a switch that silences
          * half of what it names is worse than no switch.
          */
         @Test

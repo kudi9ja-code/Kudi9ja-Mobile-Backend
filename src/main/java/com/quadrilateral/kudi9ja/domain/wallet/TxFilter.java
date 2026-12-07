@@ -12,7 +12,6 @@ public enum TxFilter {
     ALL("All", EnumSet.allOf(TxKind.class)),
     DEPOSITS("Deposits", EnumSet.of(TxKind.DEPOSIT)),
     WITHDRAWALS("Withdrawals", EnumSet.of(TxKind.WITHDRAWAL)),
-    SAVINGS("Savings", EnumSet.of(TxKind.SAVINGS_LOCK, TxKind.INTEREST_PAYOUT, TxKind.SAVINGS_RELEASE)),
     LOANS("Loans", EnumSet.of(TxKind.LOAN_DISBURSEMENT, TxKind.LOAN_REPAYMENT)),
     FEES("Fees", EnumSet.of(TxKind.FEE));
 

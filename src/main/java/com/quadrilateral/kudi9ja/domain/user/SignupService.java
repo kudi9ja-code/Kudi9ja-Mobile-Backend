@@ -40,7 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>What a new account gets: a wallet at <b>zero</b>, an empty ledger, and
  * nothing else. There is no sign-up bonus and no free credit. Every naira in a
- * Kudi9ja wallet was paid in, earned on a savings plan, or borrowed.
+ * Kudi9ja wallet was paid in or borrowed.
  */
 @Service
 public class SignupService {
@@ -182,7 +182,7 @@ public class SignupService {
      *
      * <p>The client fakes this with a delay that always passes. Here both are
      * checked for real, and the name and date of birth returned must match what
-     * was typed — a BVN that belongs to somebody else is precisely what this
+     * was typed, a BVN that belongs to somebody else is precisely what this
      * step exists to catch.
      */
     @Transactional
@@ -193,7 +193,7 @@ public class SignupService {
         String bvn = request.bvn().trim();
         String nin = request.nin().trim();
 
-        // Kudi9ja may already have opened an account for this person — a loan
+        // Kudi9ja may already have opened an account for this person, a loan
         // customer the team entered. Signing up with that BVN takes it over.
         User waiting = users.findByBvn(bvn).filter(SignupService::isWaiting).orElse(null);
         if (waiting == null && users.existsByBvn(bvn)) {
@@ -254,8 +254,8 @@ public class SignupService {
      * Resolves the nominated account and refuses one held in another name.
      *
      * <p>Signup requires a payout account today. That is a product decision
-     * flagged for the business — an account could be opened without one and the
-     * customer prompted before their first withdrawal — but until it changes,
+     * flagged for the business, an account could be opened without one and the
+     * customer prompted before their first withdrawal, but until it changes,
      * the requirement is enforced here.
      */
     @Transactional
@@ -335,7 +335,7 @@ public class SignupService {
      * rely on that record as evidence under the Evidence Act 2011.
      *
      * <p>The account opens at tier one. Tier two follows from the BVN and NIN
-     * checks that already passed at step three, so it is granted here — but it
+     * checks that already passed at step three, so it is granted here, but it
      * is granted because those checks passed, not because the client asked.
      */
     @Transactional
@@ -364,8 +364,8 @@ public class SignupService {
             throw new ApiException(ErrorCode.BVN_TAKEN, "There is already an account using that identity.");
         }
 
-        // The account the team opened for them, taken over as it is — same
-        // customer number, same loans, same history — or a new one.
+        // The account the team opened for them, taken over as it is, same
+        // customer number, same loans, same history, or a new one.
         boolean activating = waiting != null;
         User user = activating ? waiting : User.createWithNewId();
         user.setFullName(draft.getFullName());
@@ -446,7 +446,7 @@ public class SignupService {
                 NotifyKind.GENERAL,
                 activating ? "Your account is ready" : "Welcome to Kudi9ja",
                 "Your account is open. Your customer reference is " + saved.getCustomerRef()
-                        + " — quote it when you pay in. It is not an account number and money cannot be "
+                        + ", quote it when you pay in. It is not an account number and money cannot be "
                         + "sent to it directly.");
 
         log.info("Opened account {} ({})", saved.getCustomerRef(), saved.getId());
@@ -476,7 +476,7 @@ public class SignupService {
 
     /**
      * The email and phone being signed up with must be free, or already on the
-     * very account this person is taking over — never on somebody else's.
+     * very account this person is taking over, never on somebody else's.
      */
     private void requireNotSomebodyElses(String email, String phone, User taking) {
         if (email != null && users.findByEmailIgnoreCase(email)
@@ -498,7 +498,7 @@ public class SignupService {
         }
         if (!draft.isUsable(Instant.now())) {
             throw new ApiException(
-                    ErrorCode.CONFLICT, "That signup has expired. Start again — it only takes a few minutes.");
+                    ErrorCode.CONFLICT, "That signup has expired. Start again, it only takes a few minutes.");
         }
         return draft;
     }

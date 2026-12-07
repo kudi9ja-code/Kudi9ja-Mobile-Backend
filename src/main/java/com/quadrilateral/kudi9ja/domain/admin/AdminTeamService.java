@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <ol>
  *   <li><b>A grant creates no account and no password.</b> It means: when
  *       somebody signs in with that email, the panel appears. So access may
- *       only be granted to an email that already belongs to an account — an
+ *       only be granted to an email that already belongs to an account, an
  *       owner cannot hand the panel to an address nobody holds by mistyping
  *       it, and there is never a second credential to steal.
  *   <li><b>An admin cannot revoke their own access.</b> Not demote, not
@@ -185,8 +185,8 @@ public class AdminTeamService {
     /**
      * Removes a grant entirely.
      *
-     * <p>The account is untouched: the person keeps their wallet, their savings
-     * and their loans. All they lose is the panel.
+     * <p>The account is untouched: the person keeps their wallet and their
+     * loans. All they lose is the panel.
      */
     @Transactional
     public void revoke(UUID adminId) {

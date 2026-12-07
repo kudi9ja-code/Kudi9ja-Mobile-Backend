@@ -37,8 +37,8 @@ import org.springframework.stereotype.Service;
  * Money in, through Paystack checkout.
  *
  * <p>The customer asks to pay; we open a checkout with a reference that is
- * ours and tied to them, and send them to it. When they come back — or when
- * Paystack's webhook arrives, whichever is first — we ask Paystack what really
+ * ours and tied to them, and send them to it. When they come back, or when
+ * Paystack's webhook arrives, whichever is first, we ask Paystack what really
  * happened and credit the wallet if it succeeded. Nothing is credited on the
  * browser's word, nor on the webhook body alone: the verification call is the
  * authority.
@@ -160,7 +160,7 @@ public class PaystackPaymentService {
 
     /**
      * The customer is back from checkout. Asks Paystack what happened and
-     * credits the wallet if it succeeded — once, however often this is asked.
+     * credits the wallet if it succeeded, once, however often this is asked.
      */
     public PaystackDtos.PaystackPaymentView confirm(UUID userId, String reference) {
         PaystackPayment payment = payments.findByReferenceAndUserId(reference, userId)

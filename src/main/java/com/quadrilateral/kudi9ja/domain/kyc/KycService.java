@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
  * </ul>
  *
  * <p>The name comparison is deliberately tolerant of word order and a dropped
- * middle name — see {@link NameMatcher} — because Nigerian names reach us in
+ * middle name, see {@link NameMatcher}, because Nigerian names reach us in
  * every arrangement and refusing a real customer over word order would be a
  * defect, not a control. The date of birth is compared exactly.
  */

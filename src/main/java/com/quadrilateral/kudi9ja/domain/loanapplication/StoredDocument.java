@@ -13,7 +13,7 @@ import lombok.Setter;
  * <p>A key, not a path: the file lives in object storage and is served to an
  * admin over a signed URL that expires, exactly as a pay-in receipt is. The
  * content type and size are kept because the admin panel decides how to draw
- * the thing before it fetches it — a PDF bank statement and a photograph of a
+ * the thing before it fetches it, a PDF bank statement and a photograph of a
  * shopfront are not shown the same way.
  */
 @Embeddable

@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>They live on their own bean rather than on {@link IdempotencyService}
  * because a {@code REQUIRES_NEW} method called from inside the same class goes
  * through {@code this} and not through the proxy, so the new transaction would
- * never actually start — and the claim would not be visible to a concurrent
+ * never actually start, and the claim would not be visible to a concurrent
  * request, which is the entire point of making it.
  */
 @Service

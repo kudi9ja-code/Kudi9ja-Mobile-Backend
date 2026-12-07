@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  * that matches what was claimed, premises that look like the business
  * described, a guarantor who can actually be reached.
  *
- * <p>Approving <b>disburses immediately</b> — the loan is written and the
+ * <p>Approving <b>disburses immediately</b>, the loan is written and the
  * wallet credited in the same transaction, through the same path that has
  * always written a loan. There is no second step and no undo: once the money
  * is in the wallet, the loan is repaid in full, with interest.
@@ -40,12 +40,12 @@ import org.springframework.web.bind.annotation.RestController;
  * and teaches them nothing.
  *
  * <p>Both need {@code canActOnLoans}, checked here and re-checked nowhere else
- * — which is why it is checked here on every call rather than trusted from the
+ * which is why it is checked here on every call rather than trusted from the
  * screen that drew the button.
  */
 @RestController
 @RequestMapping("/api/v1/admin/loan-applications")
-@Tag(name = "Admin — borrowing", description = "Reading applications and deciding them")
+@Tag(name = "Admin, borrowing", description = "Reading applications and deciding them")
 public class AdminLoanApplicationController {
 
     private final LoanApplicationService applications;

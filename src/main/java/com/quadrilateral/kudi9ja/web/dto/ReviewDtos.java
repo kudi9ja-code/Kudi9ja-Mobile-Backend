@@ -18,7 +18,7 @@ public final class ReviewDtos {
     /**
      * One review as the list shows it.
      *
-     * @param mine whether the reader wrote it — the one the app lets them
+     * @param mine whether the reader wrote it, the one the app lets them
      *             edit or withdraw
      */
     public record ReviewResponse(

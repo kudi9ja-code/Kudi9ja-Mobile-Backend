@@ -25,8 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Borrowing.
  *
- * <p><b>The client never prices a loan.</b> Every figure a customer sees —
- * what they are offered, what it will cost, what the schedule looks like — comes
+ * <p><b>The client never prices a loan.</b> Every figure a customer sees,
+ * what they are offered, what it will cost, what the schedule looks like, comes
  * from {@code /quote} and {@code /eligibility}, computed by the same code that
  * will price the loan itself. The Flutter app used to work these out on the
  * device, and a device that can price a loan is a device that can price itself
@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>Interest is <b>flat</b>: computed once on the principal, never compounding
  * and never growing. Every month from 1 to 24 has its own rate, and the rate a
- * loan is priced at is frozen onto it at disbursement — a later change to the
+ * loan is priced at is frozen onto it at disbursement, a later change to the
  * rate card never rewrites a running loan.
  *
  * <p>There is no charge for settling early. The one charge after payout is
@@ -106,7 +106,7 @@ public class LoanController {
     }
 
     // Requesting a loan is no longer here. It was a POST that lent money in the
-    // time it took to answer, on arithmetic over our own records — which could
+    // time it took to answer, on arithmetic over our own records, which could
     // never tell whether the business being lent against existed. It is now an
     // application with evidence attached, decided by a person: see
     // LoanApplicationController.
@@ -134,7 +134,7 @@ public class LoanController {
      *
      * <p>Half the interest attributable to the months that never started comes
      * back, capped at the outstanding balance. There is no early-settlement
-     * charge — paying a debt off sooner should cost less, not more.
+     * charge, paying a debt off sooner should cost less, not more.
      */
     @PostMapping("/loans/{loanId}/settle")
     @Operation(summary = "Settle early. Part of the unearned interest is rebated.")

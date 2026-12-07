@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Signing up, in the eight gated steps the app walks through.
  *
  * <p>Each step is submitted on its own and validated as it arrives. That is not
- * a courtesy to the wizard — it is how the gating is enforced. The client runs
+ * a courtesy to the wizard, it is how the gating is enforced. The client runs
  * the same sequence and shows the same eight screens, but a client is a thing
  * an attacker controls: <b>anything a client can skip, it will</b>, so the
  * server refuses step four until step three has passed, and refuses to open an
@@ -54,7 +54,7 @@ public class SignupController {
     }
 
     @PostMapping("/personal")
-    @Operation(summary = "Step 1 — name, email, phone, date of birth and gender. Eighteen or over.")
+    @Operation(summary = "Step 1, name, email, phone, date of birth and gender. Eighteen or over.")
     public ResponseEntity<SignupDtos.DraftResponse> personal(
             @Valid @RequestBody SignupDtos.PersonalRequest request,
             HttpServletRequest http) {
@@ -68,13 +68,13 @@ public class SignupController {
     }
 
     /**
-     * Step 2. Email is the only channel verified — there is no SMS step. The
+     * Step 2. Email is the only channel verified, there is no SMS step. The
      * phone is collected so support can reach the customer, not as a second
      * factor, and the sign-up documentation says so rather than implying
      * otherwise.
      */
     @PostMapping("/{draftId}/email")
-    @Operation(summary = "Step 2 — confirm the six-digit code sent by email")
+    @Operation(summary = "Step 2, confirm the six-digit code sent by email")
     public SignupDtos.DraftResponse verifyEmail(
             @PathVariable UUID draftId,
             @Valid @RequestBody SignupDtos.EmailCodeRequest request) {
@@ -94,7 +94,7 @@ public class SignupController {
     }
 
     @PostMapping("/{draftId}/identity")
-    @Operation(summary = "Step 3 — BVN, NIN, address and state, checked against the issuing institutions")
+    @Operation(summary = "Step 3, BVN, NIN, address and state, checked against the issuing institutions")
     public SignupDtos.DraftResponse identity(
             @PathVariable UUID draftId,
             @Valid @RequestBody SignupDtos.IdentityRequest request) {
@@ -103,7 +103,7 @@ public class SignupController {
     }
 
     @PostMapping("/{draftId}/liveness")
-    @Operation(summary = "Step 4 — face check: photos of a blink, a head turn and an open mouth")
+    @Operation(summary = "Step 4, face check: photos of a blink, a head turn and an open mouth")
     public SignupDtos.DraftResponse liveness(
             @PathVariable UUID draftId,
             @Valid @RequestBody SignupDtos.LivenessRequest request) {
@@ -117,7 +117,7 @@ public class SignupController {
      * the Terms promise payouts only to the customer.
      */
     @PostMapping("/{draftId}/payout")
-    @Operation(summary = "Step 5 — the customer's own bank account, resolved and name-matched")
+    @Operation(summary = "Step 5, the customer's own bank account, resolved and name-matched")
     public SignupDtos.DraftResponse payout(
             @PathVariable UUID draftId,
             @Valid @RequestBody SignupDtos.PayoutRequest request) {
@@ -127,7 +127,7 @@ public class SignupController {
     }
 
     @PostMapping("/{draftId}/password")
-    @Operation(summary = "Step 6 — password and security question")
+    @Operation(summary = "Step 6, password and security question")
     public SignupDtos.DraftResponse password(
             @PathVariable UUID draftId,
             @Valid @RequestBody SignupDtos.PasswordRequest request) {
@@ -136,7 +136,7 @@ public class SignupController {
     }
 
     @PostMapping("/{draftId}/passcode")
-    @Operation(summary = "Step 7 — the six-digit sign-in passcode")
+    @Operation(summary = "Step 7, the six-digit sign-in passcode")
     public SignupDtos.DraftResponse passcode(
             @PathVariable UUID draftId,
             @Valid @RequestBody SignupDtos.SetPasscodeRequest request) {
@@ -145,7 +145,7 @@ public class SignupController {
     }
 
     @PostMapping("/{draftId}/pin")
-    @Operation(summary = "Step 8 — the four-digit transaction PIN")
+    @Operation(summary = "Step 8, the four-digit transaction PIN")
     public SignupDtos.DraftResponse pin(
             @PathVariable UUID draftId,
             @Valid @RequestBody SignupDtos.SetPinRequest request) {
@@ -165,7 +165,7 @@ public class SignupController {
      * asking for a fourth credential in ninety seconds.
      */
     @PostMapping("/{draftId}/complete")
-    @Operation(summary = "Step 9 — accept the three documents and open the account")
+    @Operation(summary = "Step 9, accept the three documents and open the account")
     public ResponseEntity<AuthDtos.SessionResponse> complete(
             @PathVariable UUID draftId,
             @Valid @RequestBody SignupDtos.ReviewRequest request,
@@ -190,7 +190,7 @@ public class SignupController {
      * The draft id doubles as the sign-up token.
      *
      * <p>The two are listed separately in the response because they are separate
-     * ideas — one names the draft, the other authorises continuing it — and
+     * ideas, one names the draft, the other authorises continuing it, and
      * keeping the field lets that separation be made real later without
      * changing the client.
      */

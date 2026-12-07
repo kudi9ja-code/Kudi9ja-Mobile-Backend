@@ -17,7 +17,7 @@ import lombok.Setter;
 /**
  * One movement on a wallet. The ledger is <b>append-only</b>: no row is ever
  * deleted, and the only field that changes after a row is written is its status
- * — a pending withdrawal settling or reversing — and the description that goes
+ * a pending withdrawal settling or reversing, and the description that goes
  * with it.
  *
  * <p>Every row carries the {@link #balanceAfter} it produced, so a statement
@@ -83,7 +83,7 @@ public class WalletTransaction {
     private TxStatus status = TxStatus.SUCCESSFUL;
 
     /**
-     * The savings plan, loan, circle, pay-in or withdrawal this row belongs to,
+     * The loan, pay-in or withdrawal this row belongs to,
      * so a record can show its own ledger legs without a text search.
      */
     @Column(name = "related_type", length = 32, updatable = false)
@@ -103,8 +103,8 @@ public class WalletTransaction {
     /**
      * Every row moved the balance, reversed ones included.
      *
-     * <p>A declined withdrawal was already debited when it was requested — that
-     * is the point of debiting at request rather than at approval — so the
+     * <p>A declined withdrawal was already debited when it was requested, that
+     * is the point of debiting at request rather than at approval, so the
      * money really did leave. Marking the row reversed records what became of
      * the request; a separate compensating credit puts the money back. Both
      * rows stand, and replaying the ledger in sequence rebuilds the balance

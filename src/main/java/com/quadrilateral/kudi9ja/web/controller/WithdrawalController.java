@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
  * an admin is looking at the request, or the same naira leaves twice.
  *
  * <p>Declining refunds in full. The pending transaction is reversed rather than
- * deleted — the ledger is append-only, so a decline is a state change on the
+ * deleted, the ledger is append-only, so a decline is a state change on the
  * same row plus a refund, and the customer can see what happened rather than
  * finding a gap.
  *

@@ -21,12 +21,12 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>Both endpoints are open to <b>every</b> admin, viewers included. That is
  * deliberate for the audit log in particular: being watched is the point of
  * keeping one, and a panel that hid part of the record from part of the team
- * would defeat it. The log is append-only — there is no endpoint here or
+ * would defeat it. The log is append-only, there is no endpoint here or
  * anywhere else that edits or deletes an entry.
  */
 @RestController
 @RequestMapping("/api/v1/admin")
-@Tag(name = "Admin — overview", description = "The panel's front page and the audit log")
+@Tag(name = "Admin, overview", description = "The panel's front page and the audit log")
 public class AdminOverviewController {
 
     private final AdminOverviewService overview;

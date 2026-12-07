@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <ul>
  *   <li><b>Approve</b> settles the pending transaction. The money then leaves
  *       the collection account for the customer's own bank, which is a treasury
- *       action outside this system — recording the payout reference here is
+ *       action outside this system, recording the payout reference here is
  *       what ties the two together.
  *   <li><b>Decline</b> reverses the transaction and <b>refunds in full</b>. The
  *       ledger is append-only, so the row is not deleted: it becomes a reversal
@@ -42,12 +42,12 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>There is no destination to choose and no way to change one. Money goes to
  * the payout account on the customer's own record, resolved and name-matched
- * when it was set — the Terms promise payouts only to an account in the
+ * when it was set, the Terms promise payouts only to an account in the
  * customer's own name, and an admin who could redirect one could break that.
  */
 @RestController
 @RequestMapping("/api/v1/admin/withdrawals")
-@Tag(name = "Admin — withdrawals", description = "Approving and declining payouts")
+@Tag(name = "Admin, withdrawals", description = "Approving and declining payouts")
 public class AdminWithdrawalController {
 
     private final WithdrawalService withdrawals;

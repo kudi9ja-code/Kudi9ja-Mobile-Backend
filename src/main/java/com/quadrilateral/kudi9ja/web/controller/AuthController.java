@@ -97,7 +97,7 @@ public class AuthController {
      *
      * <p>The screen this sits behind is the one a customer reaches when they
      * think somebody else is in their account, so the session they are using
-     * to ask is deliberately kept — signing them out along with the intruder
+     * to ask is deliberately kept, signing them out along with the intruder
      * would lock them out of fixing it.
      */
     @PostMapping("/signout/all")

@@ -18,7 +18,7 @@ import lombok.Setter;
 /**
  * One payment taken through Paystack checkout.
  *
- * <p>Opened when the customer starts paying, and credited at most once — when
+ * <p>Opened when the customer starts paying, and credited at most once, when
  * Paystack confirms it, by the customer returning from checkout or by the
  * webhook, whichever arrives first. {@code creditedAt} is what makes the second
  * arrival a no-op.

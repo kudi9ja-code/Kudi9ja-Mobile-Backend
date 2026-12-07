@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  * The lookup is free and runs only when an account is added or changed.
  *
  * <p>If Paystack cannot be reached, saving the account fails with a message to
- * try again — an unchecked account is never saved as if it had been checked.
+ * try again, an unchecked account is never saved as if it had been checked.
  */
 @Component
 @Primary

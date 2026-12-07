@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Three rules. A customer has one review and may rewrite or withdraw it.
  * Every signed-in customer sees every review, and the average, exactly as
- * written — nothing is curated into a better-looking number. An admin may
+ * written, nothing is curated into a better-looking number. An admin may
  * remove one, and that is recorded, because the honest reading of an admin
  * deleting a one-star review is the obvious one.
  */
@@ -141,7 +141,7 @@ public class ReviewService {
     /**
      * Removes any review, by an admin, on the record.
      *
-     * <p>For abuse — a phone number, an insult, somebody else's name — and
+     * <p>For abuse, a phone number, an insult, somebody else's name, and
      * audited every time, because the other reason an admin might reach for
      * this is that the review was unflattering, and that is the reason the
      * audit log exists.
@@ -168,7 +168,7 @@ public class ReviewService {
     }
 
     /**
-     * "Chioma Grace Adeyemi" becomes "Chioma A." — a person, not a lookup key.
+     * "Chioma Grace Adeyemi" becomes "Chioma A.", a person, not a lookup key.
      * A single name stays as it is.
      */
     public static String displayNameFor(String fullName) {

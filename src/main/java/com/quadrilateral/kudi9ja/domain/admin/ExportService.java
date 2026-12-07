@@ -439,14 +439,14 @@ public class ExportService {
         return users.findAll().stream().collect(Collectors.toMap(User::getId, Function.identity()));
     }
 
-    /** "Group 3 — Oja Oba market", by customer; several joined with a comma. */
+    /** "Group 3, Oja Oba market", by customer; several joined with a comma. */
     private Map<UUID, String> groupLabels() {
         Map<UUID, LoanGroup> byId = groups.findAll().stream().collect(Collectors.toMap(LoanGroup::getId, Function.identity()));
         Map<UUID, List<String>> labels = new HashMap<>();
         for (LoanGroupMember m : groupMembers.findAll()) {
             LoanGroup g = byId.get(m.getGroupId());
             if (m.getUserId() != null && g != null) {
-                labels.computeIfAbsent(m.getUserId(), k -> new ArrayList<>()).add("Group " + g.getNumber() + " — " + g.getName());
+                labels.computeIfAbsent(m.getUserId(), k -> new ArrayList<>()).add("Group " + g.getNumber() + ", " + g.getName());
             }
         }
         Map<UUID, String> out = new HashMap<>();

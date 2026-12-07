@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
      * <p>In practice this is a pay-in claim submitted without its receipt, and
      * a receipt is mandatory: a claim cannot be submitted without one. Left
      * unhandled it surfaces as a 500, which tells the customer that something
-     * broke when in fact they simply have not attached anything yet — and hands
+     * broke when in fact they simply have not attached anything yet, and hands
      * back a shape no client is prepared to read.
      */
     @ExceptionHandler(MissingServletRequestPartException.class)

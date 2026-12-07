@@ -23,8 +23,8 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * stream, and a new message is pushed down it the moment it is saved.
  *
  * <p>Server-sent events rather than WebSockets because the traffic is one way
- * — messages are still sent by an ordinary POST, authenticated and
- * rate-limited like every other request — and because they pass through Render's proxy as a plain response.
+ * messages are still sent by an ordinary POST, authenticated and
+ * rate-limited like every other request, and because they pass through Render's proxy as a plain response.
  *
  * <p>Held in memory, which is right for one instance. Behind several, a
  * message reaches the pages connected to the instance that saved it and the
@@ -80,7 +80,7 @@ public class SupportEvents {
     }
 
     /**
-     * Tells the customer's pages and the team's, each in its own shape —
+     * Tells the customer's pages and the team's, each in its own shape,
      * the customer's view of a message links its file differently, and never
      * carries the team's notes. Null leaves that side out.
      */

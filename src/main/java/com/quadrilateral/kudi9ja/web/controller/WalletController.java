@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>A wallet is a <b>balance plus an append-only ledger</b>, and the balance is
  * the running total of that ledger. Every figure here is read from the server's
- * ledger rather than computed by the app — the client used to add these up on
+ * ledger rather than computed by the app, the client used to add these up on
  * the device, and a balance the client can compute is a balance the client can
  * lie about.
  *
@@ -53,7 +53,7 @@ public class WalletController {
     @GetMapping("/transactions")
     @Operation(summary = "The ledger, filterable")
     public PageResponse<WalletDtos.TransactionResponse> transactions(
-            @Parameter(description = "all, deposits, withdrawals, savings, loans or fees")
+            @Parameter(description = "all, deposits, withdrawals, loans or fees")
             @RequestParam(defaultValue = "ALL") TxFilter filter,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {

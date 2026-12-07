@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Three things an admin does here that the paper notebook used to hold:
  *
  * <ul>
- *   <li>keep the borrower's details — address, business, guarantors — on the
+ *   <li>keep the borrower's details, address, business, guarantors, on the
  *       loan while it waits for its borrower to sign up;</li>
  *   <li>attach documents: the statement, the ID, the photographs, the signed
  *       form;</li>
@@ -120,8 +120,8 @@ public class OfflineLoanService {
     }
 
     /**
-     * Corrects the file. Identity fields — name, email, phone, NIN, date of
-     * birth, payout account — can only change while the loan is waiting: once
+     * Corrects the file. Identity fields, name, email, phone, NIN, date of
+     * birth, payout account, can only change while the loan is waiting: once
      * claimed, the account is the record of who the borrower is. The rest is
      * the loan's file and stays editable.
      */
@@ -135,7 +135,7 @@ public class OfflineLoanService {
                 || u.payoutAccountNumber() != null;
         // Who the customer is lives on their account. While that account is one
         // the team opened and the customer has not yet taken over, the team may
-        // still correct it — a misspelt name, a wrong phone number. Once the
+        // still correct it, a misspelt name, a wrong phone number. Once the
         // customer has signed up, those details are theirs.
         User waiting = row.isClaimed() && row.getUserId() != null
                 ? users.findById(row.getUserId())
@@ -146,7 +146,7 @@ public class OfflineLoanService {
             throw new ApiException(
                     ErrorCode.CONFLICT,
                     "This customer has signed up, so who they are is theirs to keep up to date now. "
-                            + "Only the loan's file — address, business, guarantors, notes — can still change here.");
+                            + "Only the loan's file, address, business, guarantors, notes, can still change here.");
         }
         if (waiting != null) {
             applyToAccount(waiting, u);
@@ -358,7 +358,7 @@ public class OfflineLoanService {
     /**
      * Records a repayment against an imported loan. While the loan waits, its
      * amount repaid moves. Once it is on an account, the repayment goes to that
-     * loan the way any repayment does — status, settlement and the customer's
+     * loan the way any repayment does, status, settlement and the customer's
      * notification included.
      */
     @Transactional
@@ -460,7 +460,7 @@ public class OfflineLoanService {
     }
 
     /**
-     * Takes back a repayment recorded by mistake — the wrong amount or the
+     * Takes back a repayment recorded by mistake, the wrong amount or the
      * wrong day. It comes off what the loan has repaid, and a loan it had
      * closed is running again. To correct one, remove it and record it again.
      */

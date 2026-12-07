@@ -31,14 +31,14 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>What is editable here is decided by where a fact came from. Name, date of
  * birth, BVN and NIN were checked against the issuing institutions, so they are
- * absent from {@code PATCH /me} — letting them be retyped afterwards would undo
+ * absent from {@code PATCH /me}, letting them be retyped afterwards would undo
  * the verification, and they change through support with evidence instead. The
  * payout account has its own endpoint behind a one-time code, the PIN and a
  * fresh name enquiry, because it is where money leaves. Everything else is a
  * preference and changes freely.
  *
  * <p>Nothing here ever returns a hash, the security answer, or a full BVN or
- * NIN — those come back as their last four digits, which is enough to recognise
+ * NIN, those come back as their last four digits, which is enough to recognise
  * and not enough to reuse.
  *
  * <p>The theme lives on the account rather than the device on purpose: a
@@ -82,7 +82,7 @@ public class MeController {
      * the Flutter client; every one of them is now read from here and displayed.
      */
     @GetMapping("/me/dashboard")
-    @Operation(summary = "Balance, savings, borrowing, score and the next repayment")
+    @Operation(summary = "Balance, borrowing and the next repayment")
     public UserDtos.DashboardResponse dashboard() {
         return profiles.dashboard(currentUser.requireId());
     }
@@ -162,7 +162,7 @@ public class MeController {
                 "message", "Thank you. You have accepted the " + current.getTitle() + ".");
     }
 
-    /** The signatures this customer gave when accepting their agreements, with the image — their copy. */
+    /** The signatures this customer gave when accepting their agreements, with the image, their copy. */
     @GetMapping("/me/legal/signatures")
     @Operation(summary = "Your signed agreements, with your signature")
     public List<SignatureDtos.SignatureRecord> signatures() {

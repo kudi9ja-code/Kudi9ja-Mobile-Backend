@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * Money through Paystack: in by checkout, out by transfer.
  *
  * <p>What matters is that money is credited once, only when Paystack confirms
- * it, for the amount that was asked — and that a transfer which fails puts
+ * it, for the amount that was asked, and that a transfer which fails puts
  * every naira back.
  */
 @SpringBootTest

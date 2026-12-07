@@ -17,7 +17,7 @@ public final class SupportDtos {
 
     /** The topics a customer can choose from. Free text is not offered: the queue sorts by these. */
     public static final List<String> CATEGORIES = List.of(
-            "Paying in", "Withdrawals", "Loans", "Savings", "Ajo circles", "My account", "Something else");
+            "Paying in", "Withdrawals", "Loans", "My account", "Something else");
 
     public record StartSupportConversation(
             @NotNull(message = "Say whether this is a complaint or a question.")

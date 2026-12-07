@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  * What the app can read before anybody has an account.
  *
  * <p>Four things, and each is here for a reason rather than by omission. The
- * <b>rates and limits</b>, because the savings calculator and the loan card are
+ * <b>rates and limits</b>, because the loan card and calculator are
  * on the screens somebody looks at while deciding whether to sign up at all.
  * The <b>legal documents</b>, for the same reason and a stronger one: nobody
  * can meaningfully accept terms they had to open an account to read. The
@@ -89,7 +89,7 @@ public class PublicController {
      *
      * <p>The version parameter is not a convenience. The server records which
      * version each customer accepted, and a record of that kind is worth little
-     * if the document it names can no longer be produced — so every published
+     * if the document it names can no longer be produced, so every published
      * version stays readable, permanently.
      */
     @GetMapping("/legal/{kind}")

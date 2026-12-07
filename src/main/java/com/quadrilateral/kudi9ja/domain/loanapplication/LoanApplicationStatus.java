@@ -18,7 +18,7 @@ public enum LoanApplicationStatus {
 
     /**
      * Turned down by an admin, with a reason the customer is shown. Nothing
-     * stops them fixing what was wrong and applying again — which is the point
+     * stops them fixing what was wrong and applying again, which is the point
      * of giving a reason rather than a refusal.
      */
     REJECTED("Declined"),

@@ -32,7 +32,7 @@ import org.springframework.web.client.RestClient;
  * <p>Written against the REST API with a service-account key rather than
  * pulling in the Firebase Admin SDK. The SDK brings gRPC, Guava and a large
  * dependency tree to do what is, in the end, one signed JWT and one POST per
- * device — and a dependency that large in a money service is a supply-chain
+ * device, and a dependency that large in a money service is a supply-chain
  * surface for very little.
  *
  * <p>FCM has no true multicast on the v1 API: a batch is a loop. The loop is
@@ -56,8 +56,8 @@ public class FirebasePushSender implements PushSender {
     /**
      * Short, because nothing here is worth waiting for. The notification is
      * already in the database and the customer will read it when they open the
-     * app; a push that has not left in five seconds has failed. Untimed — the
-     * default — twelve stalled sends would hold a thread for ever.
+     * app; a push that has not left in five seconds has failed. Untimed, the
+     * default, twelve stalled sends would hold a thread for ever.
      */
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
 
@@ -163,7 +163,7 @@ public class FirebasePushSender implements PushSender {
 
     /**
      * {@code 404} means the token is gone; {@code 400} means it was never
-     * valid. Everything else — rate limits, outages — is temporary and the
+     * valid. Everything else, rate limits, outages, is temporary and the
      * token is kept.
      */
     private static boolean isPermanentlyInvalid(HttpStatusCode status) {

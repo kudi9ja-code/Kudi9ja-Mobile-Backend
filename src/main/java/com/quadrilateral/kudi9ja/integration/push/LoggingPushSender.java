@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  * hold.
  *
  * <p>Bound whenever no real provider is configured, so a deployment that has
- * not set up Firebase keeps working — customers simply read their notifications
+ * not set up Firebase keeps working, customers simply read their notifications
  * when they open the app, which is exactly where the product was before push
  * existed.
  */
@@ -32,7 +32,7 @@ public class LoggingPushSender implements PushSender {
         if (tokens.isEmpty()) {
             return Result.none();
         }
-        log.info("[push disabled] would send '{}' — '{}' to {} device(s)", title, body, tokens.size());
+        log.info("[push disabled] would send '{}', '{}' to {} device(s)", title, body, tokens.size());
         return new Result(tokens.size(), List.of());
     }
 

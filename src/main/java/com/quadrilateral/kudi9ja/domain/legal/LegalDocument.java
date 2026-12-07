@@ -20,7 +20,7 @@ import org.hibernate.type.SqlTypes;
  *
  * <p>Versions are never edited and never removed. A customer accepted a
  * particular wording on a particular day, and the Terms rely on that record as
- * evidence under the Evidence Act 2011 — which is worth nothing if the wording
+ * evidence under the Evidence Act 2011, which is worth nothing if the wording
  * they accepted can be quietly rewritten afterwards.
  *
  * <p>Publishing a new version does not take effect immediately either. A
@@ -73,8 +73,8 @@ public class LegalDocument {
      * The block structure, as JSON.
      *
      * <p>Mapped to {@code text} rather than left as a bare {@code @Lob}. On
-     * PostgreSQL a {@code @Lob String} becomes an {@code oid} — a pointer into
-     * the large-object table — which needs the LOB API and an open transaction
+     * PostgreSQL a {@code @Lob String} becomes an {@code oid}, a pointer into
+     * the large-object table, which needs the LOB API and an open transaction
      * to read, and fails at runtime through a plain String accessor. It works
      * on H2, so the difference shows up first in a deployment rather than
      * locally, which is the worst place to find it.

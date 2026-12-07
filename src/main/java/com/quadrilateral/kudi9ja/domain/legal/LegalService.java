@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Two obligations meet here. The customer must be able to read what binds
  * them before they agree to it, so the documents are open without a token. And
  * the company must be able to show what a given customer accepted, on what day,
- * from what device — which is what makes the acceptance evidence rather than an
+ * from what device, which is what makes the acceptance evidence rather than an
  * assertion.
  */
 @Service
@@ -159,7 +159,7 @@ public class LegalService {
      *
      * <p>A material change, a new charge or an increase needs thirty days'
      * notice, so an effective date inside that window is refused unless the
-     * publisher marks the change as immaterial — a correction of a typo does
+     * publisher marks the change as immaterial, a correction of a typo does
      * not need a month's warning, and pretending it does trains everyone to
      * ignore the notice.
      */

@@ -16,8 +16,6 @@ import com.quadrilateral.kudi9ja.domain.loan.RepaymentFrequency;
 import com.quadrilateral.kudi9ja.domain.officer.LoanOfficerService;
 import com.quadrilateral.kudi9ja.domain.payin.PayInService;
 import com.quadrilateral.kudi9ja.domain.payout.WithdrawalService;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsPlanRepository;
-import com.quadrilateral.kudi9ja.domain.savings.SavingsStatus;
 import com.quadrilateral.kudi9ja.domain.user.AccountStatus;
 import com.quadrilateral.kudi9ja.domain.user.User;
 import com.quadrilateral.kudi9ja.domain.user.UserRepository;
@@ -72,7 +70,6 @@ public class AdminOverviewService {
     private final WalletRepository wallets;
     private final UserRepository users;
     private final AdminUserRepository admins;
-    private final SavingsPlanRepository plans;
     private final LoanRepository loans;
     private final PayInService payIns;
     private final WithdrawalService withdrawals;
@@ -86,7 +83,6 @@ public class AdminOverviewService {
             WalletRepository wallets,
             UserRepository users,
             AdminUserRepository admins,
-            SavingsPlanRepository plans,
             LoanRepository loans,
             PayInService payIns,
             WithdrawalService withdrawals,
@@ -98,7 +94,6 @@ public class AdminOverviewService {
         this.wallets = wallets;
         this.users = users;
         this.admins = admins;
-        this.plans = plans;
         this.loans = loans;
         this.payIns = payIns;
         this.withdrawals = withdrawals;
@@ -149,12 +144,10 @@ public class AdminOverviewService {
      */
     private AdminDtos.Book book() {
         List<AdminDtos.BookLoanRow> rows = bookRows(Instant.now());
-        RepaymentDtos.Summary repaid = repayments.allTime();
+        RepaymentDtos.RepaymentSummary repaid = repayments.allTime();
         List<AdminDtos.BookLoanRow> open = rows.stream().filter(AdminDtos.BookLoanRow::open).toList();
         List<AdminDtos.BookLoanRow> behind = open.stream().filter(r -> Money.isPositive(r.pastDue())).toList();
         return new AdminDtos.Book(
-                Money.of(plans.totalSavedAcrossBook()),
-                Money.of(plans.totalInterestPaidAcrossBook()),
                 sum(rows, AdminDtos.BookLoanRow::principal),
                 sum(rows, AdminDtos.BookLoanRow::interest),
                 sum(rows, AdminDtos.BookLoanRow::fees),
@@ -162,8 +155,6 @@ public class AdminOverviewService {
                 sum(behind, AdminDtos.BookLoanRow::pastDue),
                 behind.size(),
                 sum(open, AdminDtos.BookLoanRow::outstanding),
-                plans.countByStatus(SavingsStatus.ACTIVE),
-                plans.countByStatus(SavingsStatus.MATURED),
                 rows.stream().filter(r -> r.status().equals(LoanStatus.ACTIVE.name())).count(),
                 rows.stream().filter(r -> r.status().equals(LoanStatus.OVERDUE.name())).count(),
                 rows.stream().filter(r -> r.status().equals(LoanStatus.REPAID.name())).count(),
@@ -305,7 +296,7 @@ public class AdminOverviewService {
     /**
      * The last dozen entries, whoever made them.
      *
-     * <p>Unfiltered on purpose. Every admin can read the audit log — being
+     * <p>Unfiltered on purpose. Every admin can read the audit log, being
      * watched is the point of keeping one, and a panel that hid part of the
      * record from part of the team would defeat it.
      */

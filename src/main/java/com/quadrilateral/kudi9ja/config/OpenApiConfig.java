@@ -73,7 +73,7 @@ public class OpenApiConfig {
         return """
                 The server behind the Kudi9ja mobile app.
 
-                **%s (%s)**, Lagos, Nigeria. Kudi9ja is its product — every contract, \
+                **%s (%s)**, Lagos, Nigeria. Kudi9ja is its product, every contract, \
                 receipt and legal document names the company, not the product.
 
                 ### Rules that shape this whole API
@@ -82,7 +82,7 @@ public class OpenApiConfig {
                 reference* (`K9-A1B2C3`) for matching payments. It is not payable into. Money \
                 leaves the wallet to a bank account the customer already holds, in their own name.
                 - **No money enters a wallet without an admin confirming it** against the bank \
-                statement. There is no card, no USSD and no instant credit — bank transfer only, \
+                statement. There is no card, no USSD and no instant credit, bank transfer only, \
                 claimed in the app with a receipt.
                 - **Every pay-in carries its own unique reference**, not one per customer. Two \
                 transfers of the same amount on the same day are otherwise indistinguishable on a \
@@ -90,9 +90,9 @@ public class OpenApiConfig {
                 - **Withdrawals debit at request, not at approval**, so the same money cannot be \
                 spent twice while it is under review. Declining refunds in full by reversing the \
                 pending transaction; the ledger is append-only and nothing is deleted.
-                - **A running plan or loan keeps the terms it was opened on.** Rate changes never \
+                - **A running loan keeps the terms it was opened on.** Rate changes never \
                 rewrite history.
-                - **Interest never compounds**, on savings or on loans. It is flat, computed once.
+                - **Interest never compounds** on loans. It is flat, computed once.
                 - **The client computes nothing.** Balances, interest, loan pricing \
                 and eligibility are all derived here; the app displays what it is given.
                 - **Every money-moving endpoint takes an `Idempotency-Key` header** and takes the \

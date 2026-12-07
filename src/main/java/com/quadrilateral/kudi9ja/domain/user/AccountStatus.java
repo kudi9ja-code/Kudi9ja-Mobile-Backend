@@ -5,7 +5,7 @@ package com.quadrilateral.kudi9ja.domain.user;
  *
  * <p>Closure is a soft delete. AML rules require identity and transaction
  * records to be kept for at least five years after the relationship ends, and a
- * deletion request cannot override that — so a closed account keeps its ledger
+ * deletion request cannot override that, so a closed account keeps its ledger
  * and loses its access, rather than being erased.
  */
 public enum AccountStatus {
@@ -28,8 +28,8 @@ public enum AccountStatus {
     CLOSED("Closed"),
 
     /**
-     * Opened for the customer by the team — a loan customer entered by an
-     * admin — and not yet taken over by them. Everything works on it as on any
+     * Opened for the customer by the team, a loan customer entered by an
+     * admin, and not yet taken over by them. Everything works on it as on any
      * account (loans, schedules, repayments recorded by the team), but nobody
      * can sign in to it: the customer activates it by signing up with the BVN
      * the admin entered.

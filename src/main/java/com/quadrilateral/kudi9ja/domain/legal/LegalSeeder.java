@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Every {@code <kind>-<version>.json} on the classpath is seeded, oldest
  * first, so a new version is published by adding a file rather than by hand
- * in the panel — and the app, which carries the same file, sends the same
+ * in the panel, and the app, which carries the same file, sends the same
  * version number at signup. Seeding a version that has been accepted never
  * overwrites it.
  */
@@ -112,7 +112,7 @@ public class LegalSeeder implements ApplicationRunner {
         // A published document is frozen the moment somebody agrees to it.
         //
         // Before that it is a draft that happens to live in a database, and
-        // editing the file should update what is served — otherwise a typo, a
+        // editing the file should update what is served, otherwise a typo, a
         // wrong address or a phone number that does not answer is stuck in
         // production until somebody remembers to bump a version, which is
         // exactly how a document ends up publishing something untrue.

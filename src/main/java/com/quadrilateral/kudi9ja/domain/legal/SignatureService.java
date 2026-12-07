@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>The website sends it as a PNG data URL with the name typed beside it.
  * Both are checked before the account exists: the image must really be a PNG
- * of a sensible size, and the typed name must be the name on the account —
+ * of a sensible size, and the typed name must be the name on the account,
  * a signature in somebody else's name is not this customer's signature.
  */
 @Service
@@ -47,20 +47,20 @@ public class SignatureService {
     /** The decoded image, checked. Throws a validation error the customer can act on. */
     public byte[] validate(SignupDtos.SignatureInput input, String accountName) {
         if (input.image() == null || !input.image().startsWith(PREFIX)) {
-            throw ApiException.validation("Draw your signature again — it did not come through.");
+            throw ApiException.validation("Draw your signature again, it did not come through.");
         }
         byte[] png;
         try {
             png = Base64.getDecoder().decode(input.image().substring(PREFIX.length()));
         } catch (IllegalArgumentException e) {
-            throw ApiException.validation("Draw your signature again — it did not come through.");
+            throw ApiException.validation("Draw your signature again, it did not come through.");
         }
         if (png.length < PNG_MAGIC.length || png.length > MAX_BYTES) {
-            throw ApiException.validation("Draw your signature again — it did not come through.");
+            throw ApiException.validation("Draw your signature again, it did not come through.");
         }
         for (int i = 0; i < PNG_MAGIC.length; i++) {
             if (png[i] != PNG_MAGIC[i]) {
-                throw ApiException.validation("Draw your signature again — it did not come through.");
+                throw ApiException.validation("Draw your signature again, it did not come through.");
             }
         }
         if (input.typedName() == null || !NameMatcher.matches(input.typedName().trim(), accountName)) {

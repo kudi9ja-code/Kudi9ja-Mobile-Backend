@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Primary;
  *
  * <p>The delivery itself is Google's network, so what a test can usefully check
  * is what we handed over: which devices, what the lock screen would have said,
- * and — most of all — what it would <b>not</b> have said. Reading the recorded
+ * and, most of all, what it would <b>not</b> have said. Reading the recorded
  * body is the only way to prove an amount never left the building.
  */
 public class RecordingPushSender implements PushSender {

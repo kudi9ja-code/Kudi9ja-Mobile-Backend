@@ -27,13 +27,13 @@ import org.springframework.web.multipart.MultipartFile;
  * Applying to borrow.
  *
  * <p>This replaced an endpoint that lent money in the time it took to answer a
- * request. The arithmetic it did was sound and still runs — but it was the only
+ * request. The arithmetic it did was sound and still runs, but it was the only
  * thing standing between a stranger and a disbursement, and a lender whose
  * whole underwriting is a formula over its own records has no way of knowing
  * whether the business it is lending against exists.
  *
- * <p>So an application is submitted with evidence — a bank statement, three
- * photographs of the premises, a guarantor in full — and <b>nothing is
+ * <p>So an application is submitted with evidence, a bank statement, three
+ * photographs of the premises, a guarantor in full, and <b>nothing is
  * credited until an admin has read it</b> and approved. A refusal comes with a
  * reason written for the customer, because the point of refusing is that they
  * can fix what was wrong and come back.

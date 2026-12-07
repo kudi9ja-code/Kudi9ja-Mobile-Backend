@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin/exports")
-@Tag(name = "Admin — reports", description = "Customers, loans, repayments and the rest, for Excel or PDF")
+@Tag(name = "Admin, reports", description = "Customers, loans, repayments and the rest, for Excel or PDF")
 public class AdminExportController {
 
     private final ExportService exports;

@@ -17,7 +17,7 @@ import lombok.Setter;
  * A six-digit code sent to an email address.
  *
  * <p><b>The code itself is never stored and never returned.</b> Only its hash
- * is kept, and no endpoint echoes it back — the Flutter client displays the
+ * is kept, and no endpoint echoes it back, the Flutter client displays the
  * code on screen so the flow is testable without a mail server, and that must
  * never ship against a real backend.
  *

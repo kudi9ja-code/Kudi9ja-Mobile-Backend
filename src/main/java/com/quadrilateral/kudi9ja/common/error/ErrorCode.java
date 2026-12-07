@@ -62,28 +62,12 @@ public enum ErrorCode {
     NO_PAYOUT_ACCOUNT(HttpStatus.UNPROCESSABLE_ENTITY),
     ALREADY_REVIEWED(HttpStatus.CONFLICT),
 
-    // Savings ---------------------------------------------------------------
-    PLAN_NOT_MATURED(HttpStatus.UNPROCESSABLE_ENTITY),
-    PLAN_CANNOT_BREAK(HttpStatus.UNPROCESSABLE_ENTITY),
-    PLAN_CLOSED(HttpStatus.UNPROCESSABLE_ENTITY),
-    LOCK_TOO_SHORT(HttpStatus.BAD_REQUEST),
-    LOCK_TOO_LONG(HttpStatus.BAD_REQUEST),
-    TERM_TOO_SHORT(HttpStatus.BAD_REQUEST),
-
     // Lending ---------------------------------------------------------------
     NOT_ELIGIBLE(HttpStatus.UNPROCESSABLE_ENTITY),
     OFFER_EXCEEDED(HttpStatus.UNPROCESSABLE_ENTITY),
     TENURE_UNPRICED(HttpStatus.BAD_REQUEST),
     LOAN_CLOSED(HttpStatus.UNPROCESSABLE_ENTITY),
     CANCELLATION_WINDOW_CLOSED(HttpStatus.UNPROCESSABLE_ENTITY),
-
-    // Thrift ----------------------------------------------------------------
-    MEMBER_NOT_A_CUSTOMER(HttpStatus.BAD_REQUEST),
-    CIRCLE_FULL(HttpStatus.CONFLICT),
-    CIRCLE_COMPLETE(HttpStatus.UNPROCESSABLE_ENTITY),
-    ALREADY_A_MEMBER(HttpStatus.CONFLICT),
-    ALREADY_CONTRIBUTED(HttpStatus.CONFLICT),
-    NOT_A_MEMBER(HttpStatus.FORBIDDEN),
 
     // Settings --------------------------------------------------------------
     SETTINGS_INVALID(HttpStatus.BAD_REQUEST),

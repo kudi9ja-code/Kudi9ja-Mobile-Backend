@@ -26,8 +26,8 @@ public final class SettingsDefaults {
      * <ul>
      *   <li><b>The total always rises with the tenure</b>, so nobody is ever
      *       better off borrowing for longer than they need.
-     *   <li><b>The cost per month always falls</b> — 12.50%/mo at one month,
-     *       8.33% at three, 6.50% at twelve, 5.58% at twenty-four — because the
+     *   <li><b>The cost per month always falls</b>, 12.50%/mo at one month,
+     *       8.33% at three, 6.50% at twelve, 5.58% at twenty-four, because the
      *       fixed cost of writing a loan spreads over more months.
      * </ul>
      *
@@ -70,21 +70,6 @@ public final class SettingsDefaults {
         s.setVersion(1L);
         s.setCreatedBy("System (shipped defaults)");
 
-        // Savings: 17% a year, spread over a 365-day year, locks in days.
-        s.setSavingsAnnualRate(rate("0.17"));
-        s.setMinLockDays(30);
-        s.setMaxLockDays(1825);
-        s.setDaysPerYear(365);
-        s.setMinSavingsAmount(Money.of(5_000));
-        s.setMaxSavingsAmount(Money.of(50_000_000));
-        s.setTargetRateShort(rate("0.025"));
-        s.setTargetRateMedium(rate("0.05"));
-        s.setTargetRateLong(rate("0.10"));
-        s.setTargetTierMedium(6);
-        s.setTargetTierLong(12);
-        s.setMinTargetMonths(3);
-        s.setDaysPerSavingsMonth(30);
-
         // Lending.
         s.setLoanRates(loanRates());
         s.setMaxLoanTenureMonths(24);
@@ -123,19 +108,12 @@ public final class SettingsDefaults {
         s.setMinDepositAmount(Money.of(100));
         s.setMinWithdrawalAmount(Money.of(500));
 
-        // Thrift.
-        s.setMinCircleContribution(Money.of(1_000));
-        s.setMinCircleMembers(2);
-        s.setMaxCircleMembers(12);
-
         // The collection account customers pay into.
         s.setCompanyAccountName("Quadrilateral Technologies Ltd");
         s.setCompanyAccountNumber("1018548852");
         s.setCompanyBank("Zenith Bank");
 
-        s.setSavingsEnabled(true);
         s.setLendingEnabled(true);
-        s.setThriftEnabled(true);
         s.setMaintenanceMode(false);
         return s;
     }

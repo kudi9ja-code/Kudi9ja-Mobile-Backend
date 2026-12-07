@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin")
-@Tag(name = "Admin — loan officers", description = "Who on the team looks after which borrower")
+@Tag(name = "Admin, loan officers", description = "Who on the team looks after which borrower")
 public class AdminLoanOfficerController {
 
     private final LoanOfficerService officers;

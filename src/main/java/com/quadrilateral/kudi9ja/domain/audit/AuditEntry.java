@@ -21,7 +21,7 @@ import lombok.Setter;
  * grants the application no DELETE on this table.
  *
  * <p>Every entry carries who did it, what category it falls in, when, and a
- * human-readable detail with the before and after — because the value of an
+ * human-readable detail with the before and after, because the value of an
  * audit log is that a person can read it a year later without reconstructing
  * the state it was written against.
  */
