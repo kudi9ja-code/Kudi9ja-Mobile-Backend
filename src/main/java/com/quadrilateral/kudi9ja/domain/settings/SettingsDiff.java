@@ -1,5 +1,6 @@
 package com.quadrilateral.kudi9ja.domain.settings;
 
+import com.quadrilateral.kudi9ja.common.util.Money;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -125,16 +126,16 @@ public final class SettingsDiff {
         if (was == null || now == null || was.compareTo(now) == 0) {
             return;
         }
-        changes.add(label + ": ₦" + was.stripTrailingZeros().toPlainString()
-                + " → ₦" + now.stripTrailingZeros().toPlainString());
+        changes.add(label + ": ₦" + Money.grouped(was.stripTrailingZeros())
+                + " → ₦" + Money.grouped(now.stripTrailingZeros()));
     }
 
     private static void plain(List<String> changes, String label, BigDecimal was, BigDecimal now) {
         if (was == null || now == null || was.compareTo(now) == 0) {
             return;
         }
-        changes.add(label + ": " + was.stripTrailingZeros().toPlainString()
-                + " → " + now.stripTrailingZeros().toPlainString());
+        changes.add(label + ": " + Money.grouped(was.stripTrailingZeros())
+                + " → " + Money.grouped(now.stripTrailingZeros()));
     }
 
     private static void num(List<String> changes, String label, Integer was, Integer now, String unit) {

@@ -126,14 +126,33 @@ public final class Money {
         return of(nz(value).divide(step, 0, RoundingMode.FLOOR).multiply(step));
     }
 
-    /** A plain figure for a notification body: no currency symbol, no decimals. */
+    /** A plain figure for a notification body: no currency symbol, no decimals, "1,500,000". */
     public static String plain(BigDecimal value) {
-        return of(value).setScale(0, RoundingMode.HALF_UP).toPlainString();
+        return grouped(of(value).setScale(0, RoundingMode.HALF_UP));
     }
 
-    /** The naira form used in customer-facing copy. */
+    /** The naira form used in customer-facing copy: "₦1,500,000.00". */
     public static String naira(BigDecimal value) {
-        return "₦" + of(value).toPlainString();
+        BigDecimal v = of(value);
+        return (v.signum() < 0 ? "-₦" : "₦") + grouped(v.abs());
+    }
+
+    /** A figure with thousands separators, keeping its decimals as they are: 1500000.5 → "1,500,000.5". */
+    public static String grouped(BigDecimal value) {
+        BigDecimal v = nz(value);
+        String sign = v.signum() < 0 ? "-" : "";
+        String digits = v.abs().toPlainString();
+        int dot = digits.indexOf('.');
+        String whole = dot < 0 ? digits : digits.substring(0, dot);
+        String fraction = dot < 0 ? "" : digits.substring(dot);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < whole.length(); i++) {
+            if (i > 0 && (whole.length() - i) % 3 == 0) {
+                out.append(',');
+            }
+            out.append(whole.charAt(i));
+        }
+        return sign + out + fraction;
     }
 
     private static BigDecimal nz(BigDecimal v) {
