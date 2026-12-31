@@ -419,6 +419,70 @@ public class OfflineLoanService {
         return records(loanId);
     }
 
+    /**
+     * Closes a running loan early on new terms agreed for it alone: the loan
+     * is repriced, the payment is recorded, and it closes as repaid. The
+     * payment has to clear the new total exactly, so a loan is never left
+     * running on terms meant only for closing it.
+     */
+    @Transactional
+    public OfflineLoanDtos.LoanRecords closeEarly(UUID loanId, OfflineLoanDtos.CloseEarlyRequest request) {
+        AdminUser actor = access.requireCanActOnLoans();
+        Loan loan = requireLoan(loanId);
+        if (!loan.isOpen() || loan.getDisbursedAt() == null) {
+            throw new ApiException(ErrorCode.LOAN_CLOSED,
+                    "That loan is " + loan.getStatus().label().toLowerCase(Locale.ROOT) + ", so it cannot be closed early.");
+        }
+        if (request.months() > loan.getTenureMonths()) {
+            throw ApiException.validation("The new term cannot be longer than the loan's "
+                    + loan.getTenureMonths() + " months.");
+        }
+        BigDecimal amount = Money.of(request.payment().amount());
+        Instant paidAt = paidAt(request.payment(), loan.getDisbursedAt());
+        String reason = request.reason().trim();
+        String before = termsLabel(loan);
+        BigDecimal totalBefore = loan.totalRepayable();
+
+        loan.repriceToClose(request.months(), request.interestRatePct().movePointLeft(2),
+                request.transactionFeePct().movePointLeft(2), reason);
+        if (Money.gt(loan.totalRepayable(), totalBefore)) {
+            throw ApiException.validation("The new terms come to " + Money.naira(loan.totalRepayable())
+                    + ", more than the " + Money.naira(totalBefore) + " agreed.");
+        }
+        if (loan.outstanding().compareTo(amount) != 0) {
+            throw ApiException.validation("On the new terms " + Money.naira(loan.outstanding())
+                    + " closes this loan, not " + Money.naira(amount) + ".");
+        }
+        applyToLoan(loan, amount, paidAt, request.payment());
+
+        UUID importId = imports.findByLoanId(loanId).map(ImportedLoan::getId).orElse(null);
+        RecordedRepayment saved = saveRepayment(actor, importId, loanId, amount, paidAt, request.payment());
+        String ref = users.findById(loan.getUserId()).map(u -> u.getFullName() + " (" + u.getCustomerRef() + ")").orElse("the borrower");
+        audit.record(
+                actorOf(actor),
+                AuditCategory.LOAN,
+                "Loan closed early on new terms",
+                actor.getName() + " closed " + ref + "'s " + Money.naira(loan.getPrincipal()) + " loan. Terms changed from "
+                        + before + " to " + termsLabel(loan) + ". " + Money.naira(saved.getAmount()) + " paid by "
+                        + methodLabel(saved.getMethod()) + " on " + Dates.lagosDate(paidAt)
+                        + (saved.getReference() == null ? "" : " (reference " + saved.getReference() + ")")
+                        + ". Reason: " + reason,
+                loan.getId(),
+                "Loan " + loan.getId());
+        return records(loanId);
+    }
+
+    /** "5 months at 48% with a 1% transaction fee, ₦747,400.00 to repay". */
+    private static String termsLabel(Loan loan) {
+        return loan.getTenureMonths() + (loan.getTenureMonths() == 1 ? " month at " : " months at ")
+                + percent(loan.getFlatRate()) + " with a " + percent(loan.repaymentFeeRate())
+                + " transaction fee, " + Money.naira(loan.totalRepayable()) + " to repay";
+    }
+
+    private static String percent(BigDecimal fraction) {
+        return fraction.movePointRight(2).stripTrailingZeros().toPlainString() + "%";
+    }
+
     @Transactional(readOnly = true)
     public OfflineLoanDtos.LoanRecords records(UUID loanId) {
         access.requireCanView();
@@ -485,6 +549,10 @@ public class OfflineLoanService {
                         + "but the customer already has a running loan. A customer has one running loan at a time.");
             }
             loan.setAmountRepaid(Money.floorAtZero(Money.subtract(loan.getAmountRepaid(), amount)));
+            // Closed early on new terms: those were for closing it, so the agreed ones come back.
+            if (reopens) {
+                loan.restoreOriginalTerms();
+            }
             if (reopens && Money.isPositive(loan.outstanding())) {
                 loan.setSettledAt(null);
                 loan.setStatus(Dates.isOverdue(loan.getDueDate(), Instant.now())

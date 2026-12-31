@@ -3,8 +3,10 @@ package com.quadrilateral.kudi9ja.web.dto;
 import com.quadrilateral.kudi9ja.domain.loan.LoanDocument;
 import com.quadrilateral.kudi9ja.domain.loan.RecordedRepayment;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
@@ -120,6 +122,31 @@ public final class OfflineLoanDtos {
 
             @Size(max = 500, message = "Keep the note under 500 characters.")
             String note) {
+    }
+
+    /** Closes a running loan early on new terms. Rates are percentages as typed: 10 for 10%. */
+    public record CloseEarlyRequest(
+            @NotNull(message = "Enter the months.")
+            @Min(value = 1, message = "A loan runs for at least a month.")
+            Integer months,
+
+            @NotNull(message = "Enter the interest rate.")
+            @DecimalMin(value = "0", message = "The interest rate cannot be negative.")
+            @DecimalMax(value = "100", message = "The interest rate cannot be above 100%.")
+            BigDecimal interestRatePct,
+
+            @NotNull(message = "Enter the transaction fee, or 0 for none.")
+            @DecimalMin(value = "0", message = "The transaction fee cannot be negative.")
+            @DecimalMax(value = "20", message = "The transaction fee cannot be above 20%.")
+            BigDecimal transactionFeePct,
+
+            @NotBlank(message = "Say why the loan is closing on new terms.")
+            @Size(max = 500, message = "Keep the reason under 500 characters.")
+            String reason,
+
+            @NotNull(message = "Enter the payment that closes the loan.")
+            @Valid
+            OfflineRepaymentRequest payment) {
     }
 
     public record OfflineRepayment(

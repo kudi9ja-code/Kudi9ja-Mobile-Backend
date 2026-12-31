@@ -1,6 +1,7 @@
 package com.quadrilateral.kudi9ja;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -260,6 +261,53 @@ class OfflineLoanFileTest {
     }
 
     // -- Plumbing -----------------------------------------------------------
+
+    @Test
+    @DisplayName("a loan closed early on new terms is repaid in full, and removing the payment brings the old terms back")
+    void closesEarlyOnNewTerms() throws Exception {
+        SignUpFlow.Session admin = owner();
+        Map<String, Object> body = borrower(SignUpFlow.nextIdentityNumber(43), SignUpFlow.freshEmail("early"));
+        body.put("principal", 500000);
+        body.put("tenureMonths", 5);
+        body.put("flatRate", 0.48);
+        body.put("processingFee", 10000);
+        body.put("repaymentFeeRate", 0.01);
+        body.put("disbursedAt", Instant.now().minus(22, ChronoUnit.DAYS).toString());
+        JsonNode entered = send(admin, post("/api/v1/admin/loans/imports"), body, 201);
+        String importId = entered.get("id").asText();
+        JsonNode loan = getJson("/api/v1/admin/loans/imports/" + importId, admin).get("loan");
+        assertThat(loan.get("totalRepayable").decimalValue()).isEqualByComparingTo("747400");
+        String path = "/api/v1/admin/loans/" + loan.get("loanId").asText() + "/close-early";
+
+        // Not the new total, or a longer term: refused, and nothing changes.
+        send(admin, post(path), closing(1, 555500), 400);
+        send(admin, post(path), closing(6, 550000), 400);
+        assertThat(getJson("/api/v1/admin/loans/imports/" + importId, admin).get("loan")
+                .get("outstanding").decimalValue()).isEqualByComparingTo("747400");
+
+        JsonNode records = send(admin, post(path), closing(1, 550000), 200);
+        assertThat(records.get("repayments")).hasSize(1);
+        JsonNode closed = getJson("/api/v1/admin/loans/imports/" + importId, admin).get("loan");
+        assertThat(closed.get("totalRepayable").decimalValue()).isEqualByComparingTo("550000");
+        assertThat(closed.get("amountRepaid").decimalValue()).isEqualByComparingTo("550000");
+        assertThat(closed.get("outstanding").decimalValue()).isEqualByComparingTo("0");
+        assertThat(closed.get("tenureMonths").asInt()).isEqualTo(1);
+        assertThat(closed.get("flatRate").decimalValue()).isEqualByComparingTo("0.10");
+
+        mvc.perform(delete("/api/v1/admin/loans/imports/repayments/"
+                        + records.get("repayments").get(0).get("id").asText())
+                        .header("Authorization", admin.bearer()))
+                .andExpect(status().isOk());
+        JsonNode reopened = getJson("/api/v1/admin/loans/imports/" + importId, admin).get("loan");
+        assertThat(reopened.get("outstanding").decimalValue()).isEqualByComparingTo("747400");
+        assertThat(reopened.get("tenureMonths").asInt()).isEqualTo(5);
+    }
+
+    private static Map<String, Object> closing(int months, int amount) {
+        return Map.of("months", months, "interestRatePct", 10, "transactionFeePct", 0,
+                "reason", "Paid in full within a month",
+                "payment", Map.of("amount", amount, "method", "BANK_TRANSFER"));
+    }
 
     private JsonNode send(SignUpFlow.Session session, MockHttpServletRequestBuilder request,
             Map<String, Object> body, int expected) throws Exception {

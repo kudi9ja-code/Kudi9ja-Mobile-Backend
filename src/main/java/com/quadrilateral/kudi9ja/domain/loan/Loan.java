@@ -4,6 +4,7 @@ import com.quadrilateral.kudi9ja.common.util.Dates;
 import com.quadrilateral.kudi9ja.common.util.Money;
 import com.quadrilateral.kudi9ja.finance.Finance;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -56,7 +57,7 @@ public class Loan {
     @Column(name = "principal", nullable = false, precision = 19, scale = 2, updatable = false)
     private BigDecimal principal;
 
-    @Column(name = "tenure_months", nullable = false, updatable = false)
+    @Column(name = "tenure_months", nullable = false)
     private int tenureMonths;
 
     /** Monthly or weekly instalments. Chosen when applying; never changes. */
@@ -66,9 +67,10 @@ public class Loan {
 
     /**
      * The flat rate charged on the principal, fixed at the rate published for
-     * this tenure on the day it was disbursed.
+     * this tenure on the day it was disbursed. Only closing the loan early on
+     * new terms changes it (see {@link #repriceToClose}).
      */
-    @Column(name = "flat_rate", nullable = false, precision = 12, scale = 6, updatable = false)
+    @Column(name = "flat_rate", nullable = false, precision = 12, scale = 6)
     private BigDecimal flatRate;
 
     /** Deducted from the disbursement, never added to the debt. */
@@ -83,22 +85,22 @@ public class Loan {
      * How many instalments. Fixed on the day the loan is paid out, because a
      * weekly count follows the calendar from that day.
      */
-    @Column(name = "installment_count", nullable = false, updatable = false)
+    @Column(name = "installment_count", nullable = false)
     private Integer installmentCount;
 
     /**
      * The transaction fee on each repayment, as a fraction of the instalment:
      * 0.02 for 2%. Frozen at disbursement. Zero on loans priced before it.
      */
-    @Column(name = "repayment_fee_rate", nullable = false, precision = 12, scale = 6, updatable = false)
+    @Column(name = "repayment_fee_rate", nullable = false, precision = 12, scale = 6)
     private BigDecimal repaymentFeeRate = BigDecimal.ZERO;
 
     /** What the transaction fees on all the instalments add up to. Part of what is repaid. */
-    @Column(name = "repayment_fees", nullable = false, precision = 19, scale = 2, updatable = false)
+    @Column(name = "repayment_fees", nullable = false, precision = 19, scale = 2)
     private BigDecimal repaymentFees = BigDecimal.ZERO;
 
     /** Priced in whole naira, every amount rounded up. True of every loan since the repayment fee. */
-    @Column(name = "whole_naira", nullable = false, updatable = false)
+    @Column(name = "whole_naira", nullable = false)
     private boolean wholeNaira;
 
     @Column(name = "purpose", nullable = false, length = 200)
@@ -150,6 +152,10 @@ public class Loan {
 
     @Column(name = "write_off_note", length = 1000)
     private String writeOffNote;
+
+    /** What the loan was priced on before it was closed early on new terms. Null on every other loan. */
+    @Embedded
+    private OriginalTerms originalTerms;
 
     @Version
     @Column(name = "row_version", nullable = false)
@@ -240,6 +246,34 @@ public class Loan {
         }
         this.repaymentFees = fees;
         this.dueDate = frequency().due(start, this.installmentCount);
+    }
+
+    /**
+     * Prices the loan on new terms so it can be closed early, keeping the
+     * terms it was written on. The principal, the payout and any late charges
+     * stay as they are.
+     */
+    public void repriceToClose(int months, BigDecimal rate, BigDecimal feeRate, String reason) {
+        this.originalTerms = new OriginalTerms(
+                tenureMonths, flatRate, installmentCount(), repaymentFeeRate(), repaymentFees(), wholeNaira, dueDate, reason);
+        this.tenureMonths = months;
+        this.flatRate = rate;
+        fixRepaymentTerms(disbursedAt, feeRate);
+    }
+
+    /** Puts back the terms the loan was written on, when the payment that closed it early is taken back. */
+    public void restoreOriginalTerms() {
+        if (originalTerms == null) {
+            return;
+        }
+        this.tenureMonths = originalTerms.getTenureMonths();
+        this.flatRate = originalTerms.getFlatRate();
+        this.installmentCount = originalTerms.getInstallmentCount();
+        this.repaymentFeeRate = originalTerms.getRepaymentFeeRate();
+        this.repaymentFees = originalTerms.getRepaymentFees();
+        this.wholeNaira = originalTerms.getWholeNaira();
+        this.dueDate = originalTerms.getDueDate();
+        this.originalTerms = null;
     }
 
     /** What is still owed, late charges included, after repayments and any rebate. Floored at zero. */

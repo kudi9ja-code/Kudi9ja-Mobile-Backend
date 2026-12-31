@@ -121,6 +121,20 @@ public class AdminLoanController {
         return offline.recordOnLoan(loanId, request);
     }
 
+    /**
+     * Closes a running loan early on new terms: a shorter term and a lower
+     * rate for this loan only. It is repriced, the payment is recorded and the
+     * loan closes as repaid. The payment must clear the new total exactly.
+     */
+    @PostMapping("/{loanId}/close-early")
+    @Operation(summary = "Close a loan early on new terms")
+    public OfflineLoanDtos.LoanRecords closeEarly(
+            @PathVariable UUID loanId,
+            @Valid @RequestBody OfflineLoanDtos.CloseEarlyRequest request) {
+
+        return offline.closeEarly(loanId, request);
+    }
+
     @GetMapping("/{loanId}/records")
     @Operation(summary = "Documents and hand-recorded repayments on a loan")
     public OfflineLoanDtos.LoanRecords records(@PathVariable UUID loanId) {
