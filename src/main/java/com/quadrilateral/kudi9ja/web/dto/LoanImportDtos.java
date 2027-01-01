@@ -283,6 +283,8 @@ public final class LoanImportDtos {
             String payoutBank,
             String payoutAccountNumber,
             String notes,
+            /** Whether the borrower is under SUBEB, going by the details entered for them. */
+            boolean subeb,
             List<OfflineGuarantorPayload> guarantors) {
 
         public static ImportedLoanResponse from(ImportedLoan row) {
@@ -342,6 +344,7 @@ public final class LoanImportDtos {
                     row.getPayoutBank(),
                     row.getPayoutAccountNumber(),
                     row.getNotes(),
+                    com.quadrilateral.kudi9ja.domain.admin.SubebService.matches(row),
                     row.getGuarantors().stream().map(OfflineGuarantorPayload::from).toList());
         }
     }

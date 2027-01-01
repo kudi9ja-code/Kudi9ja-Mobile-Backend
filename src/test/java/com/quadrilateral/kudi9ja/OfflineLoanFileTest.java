@@ -231,6 +231,45 @@ class OfflineLoanFileTest {
     }
 
     @Test
+    @DisplayName("people under SUBEB are counted on the Overview and filtered in the customer list")
+    void subebPeople() throws Exception {
+        SignUpFlow.Session admin = owner();
+        JsonNode before = getJson("/api/v1/admin/overview", admin).get("subeb");
+
+        Map<String, Object> teacher = borrower(SignUpFlow.nextIdentityNumber(44), SignUpFlow.freshEmail("teacher"));
+        teacher.put("fullName", "Bisi Teacher Alade");
+        teacher.put("occupation", "Teacher, Subeb Ibadan");
+        teacher.put("principal", 300000);
+        Map<String, Object> clerk = borrower(SignUpFlow.nextIdentityNumber(45), SignUpFlow.freshEmail("clerk"));
+        clerk.put("fullName", "Kunle Clerk Ojo");
+        clerk.put("businessName", "Oyo S.U.B.E.B.");
+        // Naming SUBEB as what the loan is for does not put the borrower there.
+        Map<String, Object> supplier = borrower(SignUpFlow.nextIdentityNumber(46), SignUpFlow.freshEmail("supplier"));
+        supplier.put("fullName", "Ngozi Supplier Eze");
+        supplier.put("purpose", "Supplies for SUBEB");
+        for (Map<String, Object> body : List.of(teacher, clerk, supplier)) {
+            send(admin, post("/api/v1/admin/loans/imports"), body, 201);
+        }
+
+        JsonNode after = getJson("/api/v1/admin/overview", admin).get("subeb");
+        assertThat(after.get("people").asLong() - before.get("people").asLong()).isEqualTo(2);
+        assertThat(after.get("totalBorrowed").decimalValue().subtract(before.get("totalBorrowed").decimalValue()))
+                .isEqualByComparingTo("500000.00");
+
+        JsonNode list = getJson("/api/v1/admin/customers?subeb=true&size=100", admin);
+        assertThat(list.get("totalItems").asLong()).isEqualTo(after.get("people").asLong());
+        assertThat(list.get("items").toString())
+                .contains("Bisi Teacher Alade", "Kunle Clerk Ojo")
+                .doesNotContain("Ngozi Supplier Eze");
+
+        // Search and status narrow it further, and without the filter everyone is there.
+        assertThat(getJson("/api/v1/admin/customers?subeb=true&query=Bisi&status=PENDING_ACTIVATION", admin)
+                .get("items")).hasSize(1);
+        assertThat(getJson("/api/v1/admin/customers?subeb=true&query=Ngozi", admin).get("items")).isEmpty();
+        assertThat(getJson("/api/v1/admin/customers?query=Ngozi Supplier", admin).get("items")).hasSize(1);
+    }
+
+    @Test
     @DisplayName("a long tenure priced above 100% can be entered, a percentage typed as a fraction cannot")
     void longTenureRates() throws Exception {
         SignUpFlow.Session admin = owner();

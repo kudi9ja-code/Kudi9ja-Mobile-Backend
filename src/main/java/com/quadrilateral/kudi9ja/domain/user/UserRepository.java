@@ -1,6 +1,7 @@
 package com.quadrilateral.kudi9ja.domain.user;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -46,6 +47,23 @@ public interface UserRepository extends JpaRepository<User, UUID> {
                and (:status is null or u.accountStatus = :status)
             """)
     Page<User> search(
+            @Param("q") String query,
+            @Param("status") AccountStatus status,
+            Pageable pageable);
+
+    /** The same search, kept to a set of customers. The set must not be empty. */
+    @Query("""
+            select u from User u
+             where u.id in :ids
+               and (coalesce(cast(:q as String), '') = ''
+                    or lower(u.fullName) like lower(concat('%', :q, '%'))
+                    or lower(u.email) like lower(concat('%', :q, '%'))
+                    or u.phone like concat('%', :q, '%')
+                    or upper(u.customerRef) like upper(concat('%', :q, '%')))
+               and (:status is null or u.accountStatus = :status)
+            """)
+    Page<User> searchAmong(
+            @Param("ids") Collection<UUID> ids,
             @Param("q") String query,
             @Param("status") AccountStatus status,
             Pageable pageable);

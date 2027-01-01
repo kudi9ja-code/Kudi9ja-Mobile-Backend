@@ -77,6 +77,7 @@ public class AdminOverviewService {
     private final ImportedLoanRepository imports;
     private final RepaymentHistoryService repayments;
     private final LoanOfficerService officers;
+    private final SubebService subeb;
 
     public AdminOverviewService(
             AdminAccessService access,
@@ -89,7 +90,8 @@ public class AdminOverviewService {
             AuditRepository auditEntries,
             ImportedLoanRepository imports,
             RepaymentHistoryService repayments,
-            LoanOfficerService officers) {
+            LoanOfficerService officers,
+            SubebService subeb) {
         this.access = access;
         this.wallets = wallets;
         this.users = users;
@@ -101,6 +103,7 @@ public class AdminOverviewService {
         this.imports = imports;
         this.repayments = repayments;
         this.officers = officers;
+        this.subeb = subeb;
     }
 
     @Transactional(readOnly = true)
@@ -111,11 +114,14 @@ public class AdminOverviewService {
         Instant slaCutoff = now.minus(REVIEW_SLA);
         Instant weekAgo = now.minus(Duration.ofDays(7));
 
+        List<AdminDtos.BookLoanRow> rows = bookRows(now);
+
         return new AdminDtos.OverviewResponse(
                 Money.of(wallets.totalHeld()),
                 queues(slaCutoff),
-                book(),
+                book(rows),
                 people(weekAgo),
+                subeb(rows),
                 recentActivity(),
                 now);
     }
@@ -142,8 +148,7 @@ public class AdminOverviewService {
      * once claimed, a row becomes a loan on the account and is counted there
      * instead, never twice.
      */
-    private AdminDtos.Book book() {
-        List<AdminDtos.BookLoanRow> rows = bookRows(Instant.now());
+    private AdminDtos.Book book(List<AdminDtos.BookLoanRow> rows) {
         RepaymentDtos.RepaymentSummary repaid = repayments.allTime();
         List<AdminDtos.BookLoanRow> open = rows.stream().filter(AdminDtos.BookLoanRow::open).toList();
         List<AdminDtos.BookLoanRow> behind = open.stream().filter(r -> Money.isPositive(r.pastDue())).toList();
@@ -281,6 +286,30 @@ public class AdminOverviewService {
                 next == null ? null : next.outstanding(),
                 open, status.name(), status.label(), frequency, tenureMonths, purpose, disbursedAt, dueDate,
                 Money.of(lateCharges));
+    }
+
+    /**
+     * The people under SUBEB and what they have borrowed so far, from the same
+     * rows as Lent. Someone with an account and no loan yet still counts as a
+     * person; several waiting loans under one BVN are one person.
+     */
+    private AdminDtos.Subeb subeb(List<AdminDtos.BookLoanRow> rows) {
+        Set<UUID> customerIds = subeb.customerIds();
+        List<ImportedLoan> waiting = imports.findByClaimedAtIsNullOrderByImportedAtDesc().stream()
+                .filter(SubebService::matches)
+                .toList();
+        Set<UUID> waitingIds = waiting.stream().map(ImportedLoan::getId).collect(Collectors.toSet());
+        long waitingPeople = waiting.stream()
+                .map(p -> p.getBvn() == null ? p.getId().toString() : p.getBvn())
+                .distinct()
+                .count();
+        List<AdminDtos.BookLoanRow> theirs = rows.stream()
+                .filter(r -> r.customerId() == null
+                        ? waitingIds.contains(r.id())
+                        : customerIds.contains(r.customerId()))
+                .toList();
+        return new AdminDtos.Subeb(
+                customerIds.size() + waitingPeople, sum(theirs, AdminDtos.BookLoanRow::principal));
     }
 
     private AdminDtos.People people(Instant weekAgo) {

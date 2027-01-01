@@ -122,18 +122,19 @@ public class AdminCustomerController {
      *
      * <p>The search matches on what an admin actually has in front of them: a
      * name, an email, a phone number, or the customer reference off a bank
-     * narration.
+     * narration. {@code subeb} keeps the list to people under SUBEB.
      */
     @GetMapping
     @Operation(summary = "Search customers by name, email, phone or customer reference")
     public PageResponse<AdminDtos.CustomerRow> list(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) AccountStatus status,
+            @RequestParam(defaultValue = "false") boolean subeb,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
 
         return PageResponse.of(
-                customers.search(query, status, PageRequest.of(page, Math.min(size, 100))),
+                customers.search(query, status, subeb, PageRequest.of(page, Math.min(size, 100))),
                 row -> row);
     }
 

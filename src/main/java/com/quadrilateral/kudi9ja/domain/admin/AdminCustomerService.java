@@ -20,6 +20,7 @@ import com.quadrilateral.kudi9ja.domain.wallet.WalletTransactionRepository;
 import com.quadrilateral.kudi9ja.web.dto.AdminDtos;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -51,6 +52,7 @@ public class AdminCustomerService {
     private final WithdrawalService withdrawals;
     private final NotificationService notifications;
     private final AuditService audit;
+    private final SubebService subeb;
 
     public AdminCustomerService(
             UserRepository users,
@@ -61,7 +63,8 @@ public class AdminCustomerService {
             LoanRepository loans,
             WithdrawalService withdrawals,
             NotificationService notifications,
-            AuditService audit) {
+            AuditService audit,
+            SubebService subeb) {
         this.users = users;
         this.admins = admins;
         this.access = access;
@@ -71,11 +74,19 @@ public class AdminCustomerService {
         this.withdrawals = withdrawals;
         this.notifications = notifications;
         this.audit = audit;
+        this.subeb = subeb;
     }
 
     @Transactional(readOnly = true)
-    public Page<AdminDtos.CustomerRow> search(String query, AccountStatus status, Pageable pageable) {
+    public Page<AdminDtos.CustomerRow> search(
+            String query, AccountStatus status, boolean subebOnly, Pageable pageable) {
         access.requireCanView();
+        if (subebOnly) {
+            Set<UUID> ids = subeb.customerIds();
+            return ids.isEmpty()
+                    ? Page.empty(pageable)
+                    : users.searchAmong(ids, blankToNull(query), status, pageable).map(this::toRow);
+        }
         return users.search(blankToNull(query), status, pageable).map(this::toRow);
     }
 

@@ -254,6 +254,7 @@ public final class AdminDtos {
             Queues queues,
             Book book,
             People people,
+            Subeb subeb,
             List<AuditRow> recentActivity,
             Instant generatedAt) {
     }
@@ -376,6 +377,10 @@ public final class AdminDtos {
             long dormantCustomers,
             long newThisWeek,
             long admins) {
+    }
+
+    /** The people under SUBEB, and the principal of every loan paid out to them, running or closed. */
+    public record Subeb(long people, BigDecimal totalBorrowed) {
     }
 
     // ---------------------------------------------------------------- audit
